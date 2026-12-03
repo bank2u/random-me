@@ -12,7 +12,7 @@ An app that randomizes the reporting order for team meetings. A plain HTML page:
 | R4 | Easy to read, beautiful, animation only where needed (less is more) | See section 4 |
 | R5 | Site title / team names / member names easy to configure | Edit the single file `config.js`, then refresh |
 | R6 | HTML page, no DB | No backend; config is not stored in localStorage |
-| R7 | Thai UI, light theme only | |
+| R7 | English UI copy, light theme only | Team/member names may be Thai, so fonts must render Thai + Latin well |
 | R8 | Results shown all at once | Rows enter one by one (stagger) |
 | R9 | Absent members: click a name to exclude it from the draw temporarily | In-memory state only; a refresh restores everyone; a team with nobody left is not drawn |
 | R10 | "Shuffle again" button | |
@@ -59,7 +59,7 @@ window.APP_CONFIG = {
 - The whole UI theme derives from `theme` (CI colours); text colour on top is picked automatically to stay readable (WCAG AA)
 - `title` is used for both `<title>` and the page heading
 - Per-team `color` is optional (otherwise assigned from the palette)
-- Malformed config (no teams, empty names, duplicate names) → show a Thai explanation on the page, never a white screen
+- Malformed config (no teams, empty names, duplicate names) → show an explanation on the page, never a white screen
 
 ## 3a. Capacity
 
@@ -99,4 +99,4 @@ Keyboard: `Space`/`Enter` = shuffle / shuffle again, `Esc` = back to prepare
 
 ## 7. Conventions
 
-- Working documents (md) are in English; UI copy is Thai.
+- Working documents (md) are in English; UI copy is English; names may be Thai.
