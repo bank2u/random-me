@@ -53,8 +53,9 @@
 
   var teams = validation.ok ? cfg.teams.map(function (t) {
     var lead = typeof t.lead === 'string' ? t.lead.trim() : '';
-    var members = t.members.map(function (m) { return m.trim(); });
-    return { name: (typeof t.name === 'string' && t.name.trim()) || today(), lead: lead, members: RM.roster({ members: members, lead: lead }), color: t.color };
+    var first = typeof t.first === 'string' ? t.first.trim() : '';
+    var members = (t.members || []).map(function (m) { return m.trim(); });
+    return { name: (typeof t.name === 'string' && t.name.trim()) || today(), lead: lead, first: first, members: RM.roster({ members: members, lead: lead, first: first }), color: t.color };
   }) : [];
   var teamVar = function (i) {
     var c = teams[i] && typeof teams[i].color === 'string' ? Theme.teamColor(teams[i].color, paperHex) : null;
@@ -66,7 +67,7 @@
   var mode = 'prepare';            // 'prepare' | 'result'
   var spinning = false;
   var drawn = [];
-  var drawnAt = '';
+
   var timers = [], interval = null;
 
   /* ---------- markup ---------- */
@@ -147,7 +148,7 @@
         }).join('') + '</ol></li>';
     }).join('');
     var people = drawn.reduce(function (a, d) { return a + d.members.length; }, 0);
-    appEl.innerHTML = shell('<p class="head__meta">Drawn at ' + drawnAt + '</p>',
+    appEl.innerHTML = shell('',
       noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 14 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
       tally(n, people, c.absent, '') + '<div class="bar__actions">' +
       '<button type="button" class="btn btn--secondary" data-act="edit">' + icon('arrow-left') + 'Edit list<span class="kbd">Esc</span></button>' +
@@ -223,56 +224,90 @@
   function clearTimers() { timers.forEach(clearTimeout); timers = []; if (interval) { clearInterval(interval); interval = null; } }
   var reducedMotion = function () { return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; };
 
-  function finish() {
+  /* ---------- reveal ----------
+     The first draw of a visit plays long (~2.4 s), later ones short (~1.5 s). Flips slow down
+     as cells settle, like a real board. Space or a click during the reveal skips to the end.
+     Style per draw: config `reveal` ("board" | "countdown" | "scatter" | "mix", default mix). */
+  var draws = 0, lastStyle = '', live = [];
+  var revealSetting = cfg && typeof cfg.reveal === 'string' ? cfg.reveal : 'mix';
+
+  function spotlightFirst(animate) {
+    var first = appEl.querySelector('.board--result .col .member');
+    if (!first) return;
+    setSpeaking(first);
+    if (!animate) return;
+    var board = appEl.querySelector('.board--result');
+    first.classList.add('sweep'); board.classList.add('spot');
+    timers.push(setTimeout(function () { first.classList.remove('sweep'); board.classList.remove('spot'); }, 900));
+  }
+
+  function finish(animate) {
     clearTimers(); spinning = false;
+    live.forEach(function (v) { spinOff(v.cell); }); live = [];
     var btn = appEl.querySelector('.btn--primary');
     if (btn) { btn.disabled = false; var l = btn.querySelector('.lbl'); if (l) l.textContent = 'Shuffle again'; btn.focus(); }
+    spotlightFirst(animate);
     if (drawn.length) liveEl.textContent = 'Shuffled. ' + drawn[0].name + ' goes first, starting with ' + drawn[0].members[0] + '.';
   }
+  function skip() { if (spinning) finish(false); }
 
   function play(board) {
     var btn = appEl.querySelector('.btn--primary');
+    draws++;
     if (reducedMotion() || !board.animate) {
       if (board.animate) board.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 150 });
-      finish(); return;
+      finish(false); return;
     }
     spinning = true;
     btn.disabled = true; btn.querySelector('.lbl').textContent = 'Shuffling…';
+    var style = lastStyle = RM.pickReveal(revealSetting, lastStyle);
+    board.setAttribute('data-reveal', style);
+    var T = draws === 1 ? 2400 : 1500, start = Date.now();
     var cols = [].slice.call(board.querySelectorAll('.col')), N = cols.length;
     var teamNames = cols.map(function (c) { return c.querySelector('.col__name .txt').textContent; });
-    var colStep = Math.min(120, 320 / N), last = 0;
-    var live = []; // [{cell, next, o, col}] active overlays
+    var heads = [], rows = [];
+    live = [];
     cols.forEach(function (c, i) {
       var rank = c.querySelector('.rank'), name = c.querySelector('.col__name');
       var cells = [].slice.call(c.querySelectorAll('.mname'));
       var pool = cells.map(function (x) { return x.querySelector('.txt').textContent; });
-      var items = [{ cell: rank, next: function () { return pad(1 + Math.floor(Math.random() * Math.max(N, 9))); } },
-                   { cell: name, next: function () { return teamNames[Math.floor(Math.random() * N)]; } }]
-        .concat(cells.map(function (x) { return { cell: x, next: function () { return pool[Math.floor(Math.random() * pool.length)]; } }; }));
-      items.forEach(function (it) { it.o = spinOn(it.cell); live.push(it); });
-      var settleAt = 380 + i * colStep;
-      timers.push(setTimeout(function () {
-        [rank, name].forEach(function (x) { spinOff(x); flap(x, 220); });
-        live = live.filter(function (v) { return v.cell !== rank && v.cell !== name; });
-        var st = Math.min(24, 240 / cells.length);
-        cells.forEach(function (x, j) {
-          timers.push(setTimeout(function () { spinOff(x); flap(x, 200); live = live.filter(function (v) { return v.cell !== x; }); }, 40 + j * st));
-        });
-      }, settleAt));
-      last = Math.max(last, settleAt + 40 + 240 + 200);
+      [{ cell: rank, next: function () { return pad(1 + Math.floor(Math.random() * Math.max(N, 9))); } },
+       { cell: name, next: function () { return teamNames[Math.floor(Math.random() * N)]; } }]
+        .concat(cells.map(function (x) { return { cell: x, next: function () { return pool[Math.floor(Math.random() * pool.length)]; } }; }))
+        .forEach(function (it) { it.o = spinOn(it.cell); live.push(it); });
+      heads.push([rank, name]); rows.push(cells);
     });
-    var tick = function () { live.forEach(function (v) { v.o.textContent = v.next(); flap(v.o, 70); }); };
-    tick(); interval = setInterval(tick, 80);
-    timers.push(setTimeout(finish, last + 20));
+    /* settle times: nothing lands in the first third; then cells land in the style's order,
+       heads weigh more than rows, and the gaps widen toward the end (the last one is the payoff). */
+    var order = RM.revealOrder(style, rows.map(function (r) { return r.length; }));
+    var w = order.map(function (x) { return x.member < 0 ? 2.5 : 1; });
+    var sum = w.reduce(function (a, b) { return a + b; }, 0), acc = 0;
+    var t0 = T * 0.32, span = T - 220 - t0;
+    order.forEach(function (x, k) {
+      acc += w[k];
+      var at = t0 + span * Math.pow(acc / sum, 1.5);
+      var els = x.member < 0 ? heads[x.col] : [rows[x.col][x.member]];
+      timers.push(setTimeout(function () {
+        els.forEach(function (el) { spinOff(el); flap(el, x.member < 0 ? 240 : 200); });
+        live = live.filter(function (v) { return els.indexOf(v.cell) < 0; });
+      }, at));
+    });
+    var tick = function () {
+      live.forEach(function (v) { v.o.textContent = v.next(); flap(v.o, 70); });
+      var p = Math.min(1, (Date.now() - start) / T);
+      timers.push(setTimeout(tick, 60 + 140 * p * p));   /* flips slow down as the board settles */
+    };
+    tick();
+    timers.push(setTimeout(function () { finish(true); }, T + 20));
   }
 
   /* ---------- actions ---------- */
   function shuffleNow() {
-    if (spinning || !validation.ok) return;
+    if (spinning) { skip(); return; }
+    if (!validation.ok) return;
     var res = RM.drawOrder(teams, absent);
     if (!res.length) return;
-    var d = new Date();
-    drawn = res; drawnAt = pad(d.getHours()) + ':' + pad(d.getMinutes());
+    drawn = res;
     mode = 'result';
     renderResult();
     fitOne();
@@ -280,7 +315,7 @@
     play(appEl.querySelector('.board'));
   }
   function toPrepare() {
-    clearTimers(); spinning = false; mode = 'prepare';
+    clearTimers(); spinning = false; live = []; mode = 'prepare';
     renderPrepare();
     var first = appEl.querySelector('.who'); if (first) first.focus();
   }
@@ -292,6 +327,7 @@
       if (absent.has(key)) absent.delete(key); else absent.add(key);
       renderPrepare(key); return;
     }
+    if (spinning && e.target.closest('.board')) { skip(); return; }
     var row = e.target.closest('.member');
     if (row && mode === 'result' && !spinning) { setSpeaking(row); return; }
     var b = e.target.closest('[data-act]');
@@ -307,6 +343,8 @@
     }
     if (e.key === 'Escape') {
       if (mode === 'result') { e.preventDefault(); toPrepare(); }
+    } else if ((e.key === ' ' || e.key === 'Enter') && spinning) {
+      e.preventDefault(); skip();                     /* skip the reveal, whatever has focus */
     } else if (e.key === ' ' || e.key === 'Enter') {
       // On a button, Space/Enter keeps its normal meaning (toggle a name, press Edit list, ...).
       if (e.target.closest && e.target.closest('button, a, input, select, textarea')) return;

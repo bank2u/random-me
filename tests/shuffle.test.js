@@ -228,3 +228,57 @@ test('validateConfig: lead rules', () => {
   k = c(); delete k.teams[1].lead;
   assert.match(validateConfig(k).errors.join(), /Team “B” has no members/);
 });
+
+const { pickReveal, revealOrder } = require('../app/js/shuffle.js');
+
+test('pickReveal: fixed styles kept, mix never repeats the previous style', () => {
+  for (const s of ['board', 'countdown', 'scatter']) assert.equal(pickReveal(s, s), s);
+  const seen = new Set(); let prev = '';
+  for (let i = 0; i < 200; i++) { const s = pickReveal('mix', prev); assert.notEqual(s, prev); assert.ok(['board', 'countdown', 'scatter'].includes(s)); seen.add(s); prev = s; }
+  assert.equal(seen.size, 3);
+  assert.ok(['board', 'countdown', 'scatter'].includes(pickReveal(undefined, '')));
+});
+
+test('revealOrder: every cell exactly once; first speaker of team 01 lands last in countdown and scatter', () => {
+  const sizes = [14, 8, 6];
+  const key = (x) => x.col + ':' + x.member;
+  for (const mode of ['board', 'countdown', 'scatter']) {
+    const o = revealOrder(mode, sizes);
+    assert.equal(o.length, 28 + 3, mode);
+    assert.equal(new Set(o.map(key)).size, o.length, mode);
+  }
+  const b = revealOrder('board', sizes);
+  assert.deepEqual(b[0], { col: 0, member: -1 }); assert.deepEqual(b[b.length - 1], { col: 2, member: 5 });
+  const c = revealOrder('countdown', sizes);
+  assert.deepEqual(c[0], { col: 2, member: -1 }); assert.deepEqual(c[c.length - 1], { col: 0, member: 0 });
+  for (let i = 0; i < 20; i++) {
+    const s = revealOrder('scatter', sizes);
+    assert.deepEqual(s.slice(-2), [{ col: 0, member: -1 }, { col: 0, member: 0 }]);
+  }
+});
+
+test('first: always speaks first, lead still last, rest shuffled; absent first is just skipped', () => {
+  const teams = [{ name: 'A', first: 'F', lead: 'L', members: ['a', 'b', 'c', 'F'] }];
+  const seenSecond = new Set();
+  for (let i = 0; i < 300; i++) {
+    const [t] = drawOrder(teams, new Set());
+    assert.equal(t.members[0], 'F'); assert.equal(t.members[t.members.length - 1], 'L');
+    assert.equal(t.members.length, 5); assert.equal(new Set(t.members).size, 5);
+    seenSecond.add(t.members[1]);
+  }
+  assert.equal(seenSecond.size, 3, 'the middle is still shuffled');
+  const notListed = drawOrder([{ name: 'A', first: 'F', members: ['a', 'b'] }], new Set())[0];
+  assert.equal(notListed.members[0], 'F'); assert.equal(notListed.members.length, 3);
+  const absent = drawOrder(teams, new Set([absentKey(0, 'F')]))[0];
+  assert.ok(!absent.members.includes('F')); assert.equal(absent.first, ''); assert.equal(absent.members[absent.members.length - 1], 'L');
+  const only = drawOrder([{ name: 'A', first: 'F', members: [] }], new Set())[0];
+  assert.deepEqual(only.members, ['F']);
+});
+
+test('validateConfig: first must be a name and not the lead', () => {
+  const base = () => ({ title: 'T', teams: [{ name: 'A', members: ['a', 'b'] }] });
+  let c = base(); c.teams[0].first = 'a'; assert.equal(validateConfig(c).ok, true);
+  c = base(); c.teams[0].first = ' '; assert.match(validateConfig(c).errors.join('\n'), /`first` is empty/);
+  c = base(); c.teams[0].first = 'a'; c.teams[0].lead = 'a'; assert.match(validateConfig(c).errors.join('\n'), /can’t be both `first` and `lead`/);
+  c = base(); c.teams[0].members = []; c.teams[0].first = 'x'; assert.equal(validateConfig(c).ok, true, 'a team of only its first speaker is fine');
+});

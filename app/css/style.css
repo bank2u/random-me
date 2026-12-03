@@ -302,3 +302,10 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .board--result[data-n="1"][data-dense] .col{display:block}
 .board--result[data-n="1"] .col__head{flex-direction:row;align-items:flex-end;margin:0 0 var(--s-4)}
 .board--result[data-n="1"] .col__name{padding-top:0}
+
+/* First speaker spotlight (end of a reveal): the team colour sweeps across the row once,
+   while the rest of the board dims for a moment. */
+.board--result .member.is-speaking.sweep{background:linear-gradient(var(--speak),var(--speak)) 0 0/100% 100% no-repeat;animation:sweep 360ms var(--ease-enter) both}
+@keyframes sweep{from{background-size:0% 100%;color:var(--ink)}to{background-size:100% 100%;color:var(--paper)}}
+.board--result .member,.board--result .col__head{transition:opacity 300ms var(--ease)}
+.board--result.spot .member:not(.is-speaking),.board--result.spot .col:not(:first-child) .col__head{opacity:.45}

@@ -27,6 +27,14 @@ window.APP_CONFIG = {
        background optional. Page background (a light colour). Default "#F4F1EA".
      Text on top of the primary colour switches between white and dark
      automatically, and colours that would be hard to read are adjusted. */
+  /* How the result is revealed:
+       "board"      everything flips, then settles left to right
+       "countdown"  last team first; the very first speaker lands last
+       "scatter"    cells settle in a random order; team 01 lands last
+       "mix"        a different one each time (default)
+     Press Space or click during the reveal to skip to the end. */
+  reveal: "mix",
+
   theme: {
     primary: "#D6401A",
     secondary: "#15171A",
@@ -42,6 +50,10 @@ window.APP_CONFIG = {
                 row. The lead may be listed in `members` or not (it is the
                 same person either way). Delete the line for no lead. If the
                 lead is marked absent, the team just has no lead that round.
+       first    optional. Someone who always speaks FIRST in their team
+                (e.g. the person who opens the meeting). Like `lead`, they may
+                be in `members` or not; if marked absent, the rest is shuffled
+                as usual. Can't be the same person as `lead`.
        color    optional "#RRGGBB" for the team's little colour bar; if left
                 out, a colour is picked automatically. */
   teams: [

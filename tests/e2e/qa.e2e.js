@@ -276,14 +276,14 @@ const shotName = (n) => path.join(QA, n + '.png');
     check('(info) Edit list disabled while spinning', true, 'edit disabled=' + eDis);
     await page.waitForFunction(() => { const b = document.querySelector('.btn--primary'); return b && !b.disabled; }, null, { timeout: 4000 });
     const dur = Date.now() - t0;
-    check('Shuffle completes <= 1.3s (measured ' + dur + 'ms)', dur <= 1400, dur + 'ms');
+    check('First shuffle completes <= 2.6s (measured ' + dur + 'ms)', dur <= 2700, dur + 'ms');
     check('Label returns to "Shuffle again"', /Shuffle again/.test(await text(page, '.btn--primary')), await text(page, '.btn--primary'));
     check('No leftover spin overlays', (await page.$$('.spin')).length === 0, '');
     // rapid presses
     await page.keyboard.press('Escape');
     await page.mouse.click(5, 5);
     for (let i = 0; i < 30; i++) { await page.keyboard.press('Space'); await page.waitForTimeout(20); }
-    await page.waitForTimeout(1800);
+    await page.waitForTimeout(2800);
     const st = await page.evaluate(() => ({ boards: document.querySelectorAll('.board').length, spins: document.querySelectorAll('.spin').length, dis: document.querySelector('.btn--primary').disabled, people: document.querySelectorAll('.board--result .mname').length, hidden: [...document.querySelectorAll('.has-spin')].length }));
     check('Rapid 30x Space: single board, no stuck overlays/disabled, 30 members', st.boards === 1 && !st.spins && !st.dis && st.people === 30 && !st.hidden, JSON.stringify(st));
     // rapid click on primary + Esc mid-spin
@@ -294,7 +294,7 @@ const shotName = (n) => path.join(QA, n + '.png');
     await page.waitForTimeout(1500);
     const after = await page.evaluate(() => ({ prep: !!document.querySelector('.board--prep'), btn: document.querySelector('.btn--primary').innerText, dis: document.querySelector('.btn--primary').disabled }));
     check('After Esc mid-spin, no late timers flip state', after.prep && !after.dis && /Shuffle/.test(after.btn), JSON.stringify(after));
-    await page.mouse.click(5, 5); await page.keyboard.press('Space'); await page.waitForTimeout(1600);
+    await page.mouse.click(5, 5); await page.keyboard.press('Space'); await page.waitForTimeout(2800);
     check('Shuffle works after Esc mid-spin', !!(await page.$('.board--result')) && !(await page.$('.btn--primary:disabled')), '');
     check('No console errors (animation)', page.errors.length === 0, page.errors.join('|'));
     await page.context().close();
@@ -383,7 +383,7 @@ const shotName = (n) => path.join(QA, n + '.png');
       const get = () => page.evaluate(() => {
         const cs = (e, p) => getComputedStyle(e)[p];
         const btn = document.querySelector('.btn--primary');
-        const sel = document.querySelector('.who__name') || document.querySelector('.mname');
+        const sel = document.querySelector('.who__name') || document.querySelector('.member:not(.is-speaking) .mname');
         const rank1 = document.querySelector('.rank');
         const bar = document.querySelector('.bar');
         return { btnColor: cs(btn, 'color'), btnBg: cs(btn, 'backgroundColor'), name: cs(sel, 'color'), body: cs(document.body, 'backgroundColor'), html: cs(document.documentElement, 'backgroundColor'), app: cs(document.getElementById('app'), 'backgroundColor'), rank: rank1 ? cs(rank1, 'color') : null, muted: getComputedStyle(document.documentElement).getPropertyValue('--muted'), paper: getComputedStyle(document.documentElement).getPropertyValue('--paper').trim(), ink: getComputedStyle(document.documentElement).getPropertyValue('--ink').trim(), accent: getComputedStyle(document.documentElement).getPropertyValue('--accent-text').trim(), bar: cs(bar, 'backgroundColor'), notices: [...document.querySelectorAll('.notice')].map((n) => n.innerText) };

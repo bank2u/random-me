@@ -22,6 +22,11 @@ Open `config.js` in any text editor (Notepad is fine), edit it, save, and refres
 - `lead` (optional, per team): the team lead, e.g. `lead: "Somchai"`. The lead always speaks last in their team and their row
   has a subtle tint. They may or may not also be listed in `members` (same person either way). Mark them absent like anyone
   else and the team simply has no lead that round. Leave the line out for a team without a lead.
+- `first` (optional, per team): someone who always speaks first in their team, e.g. `first: "Emily Carter"`. Works like
+  `lead` (in `members` or not; absent = the rest is shuffled as usual) and can't be the same person as `lead`.
+- `reveal` (optional): how the result appears: `"board"`, `"countdown"`, `"scatter"` or `"mix"` (default: a different one
+  each time). The first draw of a visit takes about 2.4 s, later ones about 1.5 s; press `Space` or click to skip.
+  When it lands, the first speaker is highlighted automatically.
 - `color` (optional, per team): a `#RRGGBB` colour for that team's small colour bar.
 - Keep the quotes and commas. If something is wrong, the page shows a "config.js needs a fix" screen that lists what to correct.
 
@@ -44,7 +49,7 @@ tint of itself. Only a value that is not a colour (`#RRGGBB` or `#RGB`) falls ba
 
 | Key | Action |
 |---|---|
-| `Space` or `Enter` | Shuffle / Shuffle again |
+| `Space` or `Enter` | Shuffle / Shuffle again (during the reveal: skip to the end) |
 | `Esc` | Back to the list (from the result) |
 | Click a name (result) | Highlight who is speaking now; click again to clear |
 | `↓` / `→` and `↑` / `←` (result) | Move the highlight to the next / previous speaker |

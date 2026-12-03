@@ -76,10 +76,46 @@ const cr = (a, b) => { const x = L(rgb(a)), y = L(rgb(b)); return (Math.max(x, y
     check('ArrowUp steps back', s[0], JSON.stringify(s));
     await p.screenshot({ path: path.join(QA, 'speaking-1440.png') });
     await p.keyboard.press('Space'); await p.waitForTimeout(500);
-    check('new shuffle clears the light', !(await p.$('.member.is-speaking')), '');
+    s = await p.$$eval('.member', (e) => e.map((x) => x.classList.contains('is-speaking')));
+    check('new shuffle: light moves to the first speaker only', s[0] && s.filter(Boolean).length === 1, JSON.stringify(s));
     await p.keyboard.press('Escape'); await p.keyboard.press('ArrowDown');
     check('prepare: arrows harmless', !(await p.$('.member')) && !p.errs.length, p.errs.join('|'));
     await p.context().close();
+  }
+
+  // reveal styles (full motion): timing, skip, spotlight on the first speaker
+  async function openMotion(url) {
+    const ctx = await b.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: 'no-preference' }); const p = await ctx.newPage(); p.errs = [];
+    p.on('pageerror', (e) => p.errs.push(e.message)); await p.goto(url); await p.waitForTimeout(200); return p;
+  }
+  const done = (p) => p.waitForFunction(() => !document.querySelector('.btn--primary').disabled, null, { timeout: 5000 });
+  const base = { title: 'T', teams: [{ name: 'A', lead: 'LA', members: NAMES.slice(0, 13) }, { name: 'B', members: NAMES.slice(0, 7) }, { name: 'C', members: NAMES.slice(0, 6) }] };
+  for (const mode of ['board', 'countdown', 'scatter']) {
+    const p = await openMotion(variant('rev-' + mode, Object.assign({ reveal: mode }, base)));
+    let t = Date.now(); await p.keyboard.press('Space'); await done(p); const first = Date.now() - t;
+    check(mode + ': first draw 2.2–2.8 s (' + first + ')', first >= 2200 && first <= 2800, first);
+    check(mode + ': board says its style', (await p.$eval('.board', (e) => e.dataset.reveal)) === mode, '');
+    const st = await p.evaluate(() => ({ spin: document.querySelectorAll('.spin, .has-spin').length, lit: [...document.querySelectorAll('.member')].map((x) => x.classList.contains('is-speaking')) }));
+    check(mode + ': clean end, first speaker lit', !st.spin && st.lit[0] && st.lit.filter(Boolean).length === 1, JSON.stringify(st));
+    await p.waitForTimeout(1000);
+    check(mode + ': spotlight dim ends', !(await p.$('.board.spot')), '');
+    t = Date.now(); await p.keyboard.press('Space'); await done(p); const again = Date.now() - t;
+    check(mode + ': shuffle again 1.3–1.8 s (' + again + ')', again >= 1300 && again <= 1800, again);
+    t = Date.now(); await p.keyboard.press('Space'); await p.waitForTimeout(250); await p.keyboard.press('Space'); await done(p); const sk = Date.now() - t;
+    check(mode + ': Space during the reveal skips to the end (' + sk + ')', sk < 600 && !(await p.$('.spin')) && !!(await p.$('.member.is-speaking')), sk);
+    t = Date.now(); await p.keyboard.press('Space'); await p.waitForTimeout(250); await p.click('.board'); await done(p);
+    check(mode + ': click during the reveal skips', Date.now() - t < 700 && !(await p.$('.spin')), Date.now() - t);
+    check(mode + ': no errors', !p.errs.length, p.errs.join('|'));
+    await p.context().close();
+  }
+  {
+    const p = await openMotion(variant('rev-mix', base)); const seen = []; let prev = '';
+    for (let i = 0; i < 6; i++) { await p.keyboard.press('Space'); await p.waitForTimeout(250); await p.keyboard.press('Space'); await done(p); seen.push(await p.$eval('.board', (e) => e.dataset.reveal)); }
+    check('mix (default): styles vary, never the same twice in a row', new Set(seen).size >= 2 && seen.every((x, i) => i === 0 || x !== seen[i - 1]), seen.join(','));
+    await p.context().close();
+    const q = await openMotion(variant('rev-bad', Object.assign({ reveal: 'spin' }, base)));
+    check('bad reveal value -> notice, still works', /isn’t a reveal style/.test(await q.innerText('body')) && !!(await q.$('.who')), '');
+    await q.context().close();
   }
 
   // empty team name -> today's date
