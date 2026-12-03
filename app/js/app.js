@@ -23,7 +23,7 @@
   }
   function tplFor(n, mcols) {
     if (n >= 2 && n <= 4 && mcols.some(function (c) { return c > 1; }))
-      return ';--tpl:' + mcols.map(function (c) { return 'minmax(0,' + (c > 1 ? 1.7 : 1) + 'fr)'; }).join(' ');
+      return ';--tpl:' + mcols.map(function (c) { return c > 1 ? 'minmax(0,var(--wide,1.7fr))' : 'minmax(0,1fr)'; }).join(' ');
     return '';
   }
 
@@ -144,7 +144,7 @@
     }).join('');
     var people = drawn.reduce(function (a, d) { return a + d.members.length; }, 0);
     appEl.innerHTML = shell('<p class="head__meta">Drawn at ' + drawnAt + '</p>',
-      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '" style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
+      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 12 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
       tally(n, people, c.absent, '') + '<div class="bar__actions">' +
       '<button type="button" class="btn btn--secondary" data-act="edit">' + icon('arrow-left') + 'Edit list<span class="kbd">Esc</span></button>' +
       '<button type="button" class="btn btn--primary" data-act="shuffle">' + icon('refresh-cw') + '<span class="lbl">Shuffle again</span><span class="kbd">Space</span></button></div>');

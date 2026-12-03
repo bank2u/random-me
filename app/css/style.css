@@ -141,9 +141,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .col__name{position:relative;font-size:var(--t-team);font-weight:700;line-height:1.2;overflow-wrap:break-word;min-width:0;padding-bottom:.08em}
 
 /* members: timetable rows, column-major */
-.members{display:grid;grid-auto-flow:column;column-gap:var(--s-6);
-  grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
-.member{display:flex;align-items:baseline;gap:var(--s-3);min-width:0;padding:.22em 0 .2em;border-top:1px solid var(--rule);font-size:var(--t-member)}
+.members{column-count:var(--mcols,1);column-gap:var(--s-6)}   /* independent sub-column stacks (no shared rows) */
+.member{break-inside:avoid;display:flex;align-items:baseline;gap:var(--s-3);min-width:0;padding:.22em 0 .2em;border-top:1px solid var(--rule);font-size:var(--t-member)}
 .mno{font-size:var(--t-mno);color:var(--muted);width:1.25em;flex:none;line-height:1;font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
 .mname{position:relative;font-weight:500;line-height:1.3;overflow-wrap:break-word;min-width:0;flex:1}
 
@@ -179,8 +178,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .prep__name{font-size:clamp(20px,.8vw + 16px,28px);font-weight:700;line-height:1.3;overflow-wrap:break-word;min-width:0}
 .prep__count{margin-left:auto;font-size:clamp(26px,1vw + 18px,34px);color:var(--muted);white-space:nowrap}
 .prep__count b{color:var(--ink);font-weight:800}
-.roster{display:grid;grid-auto-flow:column;column-gap:var(--s-5);grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
-.who{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:clamp(44px,7vh,64px);padding:6px 6px 6px 0;border-top:1px solid var(--rule);
+.roster{column-count:var(--mcols,1);column-gap:var(--s-5)}
+.who{break-inside:avoid;display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:clamp(44px,6.6vh,64px);padding:6px 6px 6px 0;border-top:1px solid var(--rule);
   font-size:clamp(18px,.6vw + 15px,24px);font-weight:500;line-height:1.3;overflow-wrap:break-word;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
 .who__box{width:.62em;height:.62em;flex:none;background:var(--ink);border:2px solid var(--ink);transition:background-color 120ms var(--ease)}
 .who__name{min-width:0}
@@ -217,7 +216,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .board[data-n]{--cols:1 !important;--tpl:initial !important}
   .board .col{border-left:0 !important;padding-left:0 !important;padding-right:0 !important;padding-bottom:var(--s-5)}
   .board .col + .col{border-top:1px solid var(--rule)}
-  .members,.roster{--mcols:1 !important;grid-auto-flow:row;grid-template-rows:none}
+  .members,.roster{--mcols:1 !important}
   .board--result{--t-rank:72px !important;--t-team:26px !important;--t-member:22px !important;--t-mno:21px !important}
   .board--result[data-n="1"] .col__head{flex-direction:row;align-items:flex-end}
   .col__name{flex-basis:0;padding-top:0}                 /* phone: name beside the numeral */
@@ -240,3 +239,18 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .col__head .rank .txt,.col__name .txt{display:inline-block}
 .btn[disabled] .kbd{opacity:.5}
 .bar[hidden]{display:none}
+
+/* 1 team, many members: narrower numeral column + smaller names so 3 sub-columns never wrap ordinary names */
+.board--result[data-n="1"][data-dense] .col{grid-template-columns:minmax(0,3fr) minmax(0,9fr);column-gap:var(--s-6)}
+.board--result[data-n="1"][data-dense]{--t-member:clamp(20px,1.4vw + 7px,30px);--t-mno:clamp(17px,1.1vw + 6px,24px)}
+.board--result[data-n="1"][data-dense] .members{column-gap:var(--s-5)}
+@media (max-width:1100px){
+  .board--result[data-n="1"] .col,.board--result[data-n="1"][data-dense] .col{grid-template-columns:minmax(0,2.4fr) minmax(0,9.6fr);column-gap:var(--s-5)}
+  .board--result[data-n="1"]{--t-member:clamp(20px,1.4vw + 7px,30px);--t-mno:clamp(17px,1.1vw + 6px,24px)}
+  .board--result[data-n="1"] .members{column-gap:var(--s-4)}
+  .board--result[data-n="1"]{--t-rank:clamp(96px,10vw,140px)}
+}
+@media (max-width:860px){ .board--result[data-n="1"] .col,.board--result[data-n="1"][data-dense] .col{grid-template-columns:1fr} }
+@media (max-width:1100px){ .board{--wide:2fr} .col{padding-inline:16px} }
+@media (min-width:1101px){ .board{--wide:1.9fr} }   /* tablets: wider two-sub-column teams so "Marta Kowalska" stays on one line */
+.board[style*="--cols:1"] .col{padding-left:0;padding-right:0}
