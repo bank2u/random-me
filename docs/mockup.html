@@ -123,7 +123,7 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* ---------- RESULT sizing by team count ---------- */
 .board--result[data-n="1"]{--t-rank:clamp(140px,10vw + 60px,220px);--t-team:clamp(30px,1.6vw + 16px,44px);--t-member:clamp(26px,1.6vw + 21px,44px);--t-mno:clamp(24px,1.3vw + 19px,38px)}
 .board--result[data-n="2"]{--t-rank:clamp(96px,5vw + 56px,144px);  --t-team:clamp(26px,1.1vw + 16px,36px);--t-member:clamp(22px,.7vw + 17px,30px);--t-mno:clamp(20px,.6vw + 16px,28px)}
-.board--result[data-n="3"]{--t-rank:clamp(84px,3.5vw + 54px,120px); --t-team:clamp(24px,.8vw + 17px,32px); --t-member:clamp(20px,.9vw + 17px,30px);--t-mno:clamp(19px,.75vw + 16px,27px)}
+.board--result[data-n="3"]{--t-rank:clamp(84px,3.5vw + 54px,120px); --t-team:clamp(24px,.8vw + 17px,32px); --t-member:clamp(19px,1.6vw + 7px,30px);--t-mno:clamp(18px,1.3vw + 8px,27px)}
 .board--result[data-n="4"],
 .board--result[data-n="many"]{--t-rank:clamp(64px,2.4vw + 44px,88px);--t-team:clamp(21px,.5vw + 16px,26px);--t-member:clamp(19px,.35vw + 16px,23px);--t-mno:clamp(18px,.3vw + 15px,21px)}
 
@@ -171,13 +171,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .hint .icon{font-size:18px}
 .board--prep .col{padding-top:var(--s-4)}
 .prep__head{display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-2)}
-.prep__name{font-size:clamp(20px,.4vw + 17px,24px);font-weight:700;line-height:1.3;overflow-wrap:break-word;min-width:0}
-.prep__count{margin-left:auto;font-size:26px;color:var(--muted);white-space:nowrap}
+.prep__name{font-size:clamp(20px,.8vw + 16px,28px);font-weight:700;line-height:1.3;overflow-wrap:break-word;min-width:0}
+.prep__count{margin-left:auto;font-size:clamp(26px,1vw + 18px,34px);color:var(--muted);white-space:nowrap}
 .prep__count b{color:var(--ink);font-weight:800}
 .roster{display:grid;grid-auto-flow:column;column-gap:var(--s-5);grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
-.who{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:44px;padding:6px 6px 6px 0;border-top:1px solid var(--rule);
-  font-size:clamp(18px,.25vw + 16px,20px);font-weight:500;line-height:1.3;overflow-wrap:break-word;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
-.who__box{width:14px;height:14px;flex:none;background:var(--ink);border:2px solid var(--ink);transition:background-color 120ms var(--ease)}
+.who{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:clamp(44px,7vh,64px);padding:6px 6px 6px 0;border-top:1px solid var(--rule);
+  font-size:clamp(18px,.6vw + 15px,24px);font-weight:500;line-height:1.3;overflow-wrap:break-word;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
+.who__box{width:.62em;height:.62em;flex:none;background:var(--ink);border:2px solid var(--ink);transition:background-color 120ms var(--ease)}
 .who__name{min-width:0}
 .who .icon{display:none;margin-left:auto;font-size:18px;color:var(--muted)}
 @media (hover:hover) and (pointer:fine){.who:hover{background:var(--hover)}}
@@ -202,7 +202,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 /* =====================================================================
    RESPONSIVE
    ===================================================================== */
-@media (max-width:1100px){ .board[data-n="4"],.board[data-n="many"]{--cols:2 !important;--tpl:initial !important} }
+@media (max-width:1100px){ .board[data-n="4"],.board[data-n="many"]{--cols:2 !important;--tpl:initial !important}
+  .col{padding-inline:20px} .members{column-gap:var(--s-4)} .member{gap:var(--s-2)} }
 @media (max-width:860px){
   .board:not([data-n="1"]){--cols:2 !important;--tpl:initial !important}
   .board--result[data-n="1"] .col{grid-template-columns:1fr}
@@ -222,12 +223,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .bar__actions{width:100%}
   .bar__actions .btn{flex:1;padding:0 14px}
   .kbd{display:none}
+  .who{min-height:48px}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0ms !important;animation-duration:0ms !important}}
 
 /* ---------- MOCKUP-ONLY frame tags ---------- */
 .frame{position:relative}
-.frame + .frame{border-top:10px solid #000}
+.frame + .frame{box-shadow:0 -1px 0 var(--rule)}
 .mk-tag{position:absolute;top:0;right:0;z-index:9;font:600 12px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:#000;padding:3px 10px}
 </style>
 </head>
@@ -289,10 +291,32 @@ const Theme = (() => {
     const onPrimary = contrast([1,1,1],primary) >= contrast(ink,primary) ? [1,1,1] : ink;
     // muted: ink toward paper, but never below 4.5:1
     let muted = mix(ink,paper,.42); let k=.42; while(contrast(muted,paper)<4.6 && k>0){ k-=.02; muted = mix(ink,paper,k); }
-    // team "lines": OKLCH hue wheel anchored on the CI hue, fixed L/C so all 8 read alike and pass 3:1 (non-text) on paper
+    // team "lines": clean, distinct hues harmonised with the CI.
+    //  - candidates every 15° on the OKLCH wheel at L .52
+    //  - skip the olive/brown/mustard/khaki band (55°–135°): those read as dirt at mid lightness
+    //  - skip ±40° around the CI hue (the accent stays unique)
+    //  - require chroma >= .11 in sRGB gamut (no greys)
+    //  - pick 8 by farthest-point from the hue opposite the CI, so neighbours in config order differ most
     const [,pc,ph] = toOk(primary);
-    const base = pc < .04 ? 250 : ph;                                 // neutral CI (black/grey) → default wheel
-    const teams = Array.from({length:8},(_,i)=>{ let L=.52, c; do { c = okColor(L,.13,(base+60+36*i)%360); L-=.02; } while(contrast(c,paper)<4.5 && L>.3); return toHex(c); });
+    const ciH = pc < .04 ? null : ph;
+    const hdist = (a,b) => { const d=Math.abs(a-b)%360; return Math.min(d,360-d); };
+    const cands = [];
+    for(let h=0; h<360; h+=15){
+      if(h>=55 && h<=135) continue;
+      if(ciH!==null && hdist(h,ciH) < 40) continue;
+      let L=.52, c; do { c = okColor(L,.15,h); L-=.02; } while(contrast(c,paper)<4.5 && L>.3);
+      if(toOk(c)[1] >= .11) cands.push({h,c});
+    }
+    const picked=[]; let target = ciH===null ? 250 : (ciH+180)%360;
+    while(picked.length<8 && cands.length){
+      let best=0, bestD=-1;
+      cands.forEach((x,i)=>{ const d = picked.length ? Math.min(...picked.map(p=>hdist(p.h,x.h))) : 360-hdist(x.h,target); if(d>bestD){bestD=d;best=i;} });
+      picked.push(cands.splice(best,1)[0]);
+    }
+    // neighbouring hues get alternating lightness (.46 / .58) so close hues still separate; all stay >= 3:1 (non-text)
+    const sorted=[...picked].sort((a,b)=>a.h-b.h);
+    const teams = picked.map(x=>{ const light = sorted.indexOf(x)%2===1; if(!light) return toHex(x.c);
+      let L=.58, c; do { c=okColor(L,.15,x.h); L-=.02; } while(contrast(c,paper)<3.2 && L>.3); return toHex(c); });
     return { mode, vars:{ '--primary':toHex(primary), '--ink':toHex(ink), '--paper':toHex(paper), '--accent-text':toHex(acc),
       '--on-primary':toHex(onPrimary), '--muted':toHex(muted), ...Object.fromEntries(teams.map((c,i)=>['--team-'+(i+1),c])) }, warn };
   }
@@ -342,7 +366,7 @@ const tplFor=(n,mcols)=>n>=2&&n<=4&&mcols.some(c=>c>1)?`;--tpl:${mcols.map(c=>`m
 const teamVar=i=>`--team:var(--team-${i%8+1})`;
 
 function shell(tag,right,inner,bar){
-  return `<section class="frame app" data-frame="${tag}"><span class="mk-tag">${tag} · ci=${ciKey}</span>
+  return `<section class="frame app" data-frame="${tag}">
   <header class="head wrap"><div class="head__titles"><p class="head__sub">${SUB}</p><h1 class="head__title">${TITLE}</h1></div>${right}</header>
   <main class="main wrap">${inner}</main>${bar?`<footer class="bar"><div class="wrap bar__in">${bar}</div></footer>`:''}</section>`;
 }
@@ -359,9 +383,9 @@ function prepare(tag,teams){
       <div class="prep__head"><h2 class="prep__name">${esc(t.name)}</h2>${count}</div>
       <div class="roster" style="--mcols:${mc};--mrows:${Math.ceil(t.members.length/mc)}">${t.members.map(m=>`<button class="who" aria-pressed="${ABSENT.has(t.name+'|'+m)}"><span class="who__box"></span><span class="who__name">${esc(m)}</span>${icon('user-round-x')}</button>`).join('')}</div></section>`;
   }).join('');
-  return shell(tag,`<p class="head__meta hint">${icon('mouse-pointer-click')}Tap anyone who’s out to skip them this round</p>`,
+  return shell(tag,`<p class="head__meta hint">${icon('mouse-pointer-click')}Tap a name to mark absent</p>`,
     `<div class="board board--prep" data-n="${nKey(teams.length)}" style="--cols:${colsFor(teams.length)}${tplFor(teams.length,teams.map(t=>mcolsFor(teams.length,t.members.length,true)))}">${cols}</div>`,
-    tally(live,people,absent)+`<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}Shuffle order<span class="kbd">Space</span></button></div>`);
+    tally(live,people,absent)+`<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}Shuffle<span class="kbd">Space</span></button></div>`);
 }
 function result(tag,drawn,absent,time='09:41'){
   const n=drawn.length, people=drawn.reduce((a,d)=>a+d.team.members.length,0);
@@ -387,7 +411,7 @@ document.getElementById('frames').innerHTML=
   shell('config-error','',`<section class="error" role="alert">
      <h2 class="error__head">${icon('triangle-alert')}config.js needs a fix</h2>
      <p>2 problems found. Fix them, save, then refresh this page (F5).</p>
-     <ol><li>Team 3 has no name (<code>name</code> is empty).</li><li>Team “Backend” lists “ปิยะ” twice.</li></ol></section>`,'');
+     <ol><li><span>Team 3 has no name (<code>name</code> is empty).</span></li><li><span>Team “Backend” lists “ปิยะ” twice.</span></li></ol></section>`,'');
 
 /* =====================================================================
    SPLIT-FLAP SHUFFLE — reference for UX.md §7

@@ -2,16 +2,21 @@
 
 The developer follows this document and `docs/mockup.html` exactly. The mockup's CSS (everything above the
 "MOCKUP-ONLY" comment) and its `Theme` engine and `play()` function are the reference implementation: copy them,
-don't re-invent them. Working text is English; every UI string is Thai (§9).
+don't re-invent them. Working text is English and so is every UI string (§9). Team and member names come from config and may be
+Thai, English or mixed — both scripts must look good side by side.
 
 Screenshots of the mockup (Chromium, deviceScaleFactor 1) are in `docs/mockup-*.png`:
-`<width>-<frame>[-ci-<theme>].png` for widths 1440 / 1024 / 390, frames `prepare-3x30`, `result-3x30`,
-`result-1team`, `result-6teams`, `config-error`, `shuffle-mid`, and CI variants `red`, `blue`, `green`, `yellow`.
-Open the mockup with `?ci=red|blue|green|yellow` to switch theme; click "สุ่มใหม่" to play the shuffle.
+- 1440, 1024, 390: `mockup-<w>-prepare-3x30.png`, `mockup-<w>-result-3x30.png`, `mockup-<w>-result-1team.png`,
+  `mockup-<w>-config-error.png`
+- 1440, 390: `mockup-<w>-shuffle-mid.png` (frozen ~330 ms into the split-flap)
+- 1440 CI variants: `mockup-1440-result-3x30-ci-{red,blue,green,yellow}.png` (default vermilion is the plain file)
+
+Open the mockup with `?ci=red|blue|green|yellow` to switch theme; click "Shuffle again" to play the shuffle.
+The mockup also renders a 6-team board (`result-6teams` frame) for reference; it is not screenshotted.
 
 ---
 
-## 0. Concept — "The Board" (กระดานลำดับ)
+## 0. Concept — "The Board"
 
 The app is a **departure board printed on paper**. A team meeting is a running order; the screen is the board
 everyone in the room reads.
@@ -56,35 +61,37 @@ blue/purple SaaS palette, emoji, confetti.
 │ .board: one column per team, 1px vertical rules between            │
 │                                                                    │
 ├──────────────── 2px ink rule (top of sticky .bar) ─────────────────┤
-│ tally: 3 ทีม 28 คน ไม่มา 2 คน              [secondary] [PRIMARY]     │
+│ tally: 3 teams  28 people  2 absent        [secondary] [PRIMARY]     │
 └────────────────────────────────────────────────────────────────────┘
 ```
 
 - `.wrap`: max content width 1328px, side gutter `clamp(16px, 4vw, 56px)`. Left edge of title, board and tally
   are the same line; right edge of meta, board and primary button are the same line.
-- `.head`: title stack on the left; on the right `head__meta` (prepare: the hint; result: "สุ่มเมื่อ 09:41 น.").
+- `.head`: title stack on the left; on the right `head__meta` (prepare: the hint; result: "Drawn at 09:41").
   Meta is hidden under 640px.
 - `.bar`: `position: sticky; bottom: 0`, sheet colour (paper lightened 55% toward white), 2px ink top rule, 76px min
   height, 56px buttons. It never scrolls away.
 - Under 640px the bar wraps: tally on its own line, buttons share the full width below (secondary is first).
 
-### 2.2 Prepare state (เตรียมสุ่ม)
+### 2.2 Prepare state
 
 Same board grid as the result, so switching states doesn't re-learn the layout.
 
 Per team column (`.col`):
 1. 44×8 line bar in the team colour (hollow 2px outline when the whole team is absent).
-2. Head row: team name (20–24px / 700) left; present/total count right in the display face, e.g. **14**/15
-   (present in ink, `/15` muted). Whole team absent: replace the count with the tag "ไม่มาทั้งทีม · ข้าม".
-3. Roster: one row per member, each row a `<button aria-pressed>`; min height 44px; 1px rule above each row;
-   a 14×14 square marker (filled ink = here, hollow muted = absent) then the name (18–20px / 500).
+2. Head row: team name (20–28px / 700) left; present/total count right in the display face (26–34px), e.g.
+   **14**/15 (present in ink, `/15` muted). Whole team absent: replace the count with the tag "All absent · skipped".
+3. Roster: one row per member, each row a `<button aria-pressed>`; **min height `clamp(44px, 7vh, 64px)`** — the
+   rows grow with the screen height (fixed 48px under 640px) so 3 teams / 30 people fill a 1440×900 board instead of leaving the lower
+   third empty; 1px rule above each row; a square marker of `.62em` (filled ink = here, hollow muted = absent)
+   then the name (18–24px / 500, `clamp(18px, .6vw + 15px, 24px)`).
    Absent row: name muted + 2px line-through, hollow square, `user-round-x` icon at the row's right end.
    Hover (fine pointer): row background `--hover`. No movement.
 4. Roster sub-columns: 2 when the team has more than 10 members, filled column-major (top-down, then right).
 
-Bar: tally left, primary "สุ่มลำดับ" + `Space` key cap right.
+Bar: tally left, primary "Shuffle" + `Space` key cap right.
 
-### 2.3 Result state (ผลสุ่ม)
+### 2.3 Result state
 
 Per team column, in draw order left → right (then next row for 5+ teams):
 1. 44×8 line bar (team colour — stays with the team across shuffles; colour is by config index, never by rank).
@@ -93,7 +100,7 @@ Per team column, in draw order left → right (then next row for 5+ teams):
 4. Member list: rows separated by 1px rules; each row = member number (`01`, display face 700, muted, fixed
    1.25em column) + name (Anuphan 500, ink). Filled column-major when there are sub-columns.
 
-Bar: tally left; secondary "กลับไปแก้รายชื่อ" + `Esc`, primary "สุ่มใหม่" + `Space`.
+Bar: tally left; secondary "Edit list" + `Esc`, primary "Shuffle again" + `Space`.
 
 ### 2.4 Per width
 
@@ -108,7 +115,8 @@ Bar: tally left; secondary "กลับไปแก้รายชื่อ" + 
 | Key caps in buttons | shown | shown | hidden |
 | Vertical rules | yes | yes | no; teams separated by a 1px top rule |
 
-Breakpoints: `max-width: 1100px` (4+ teams → 2 columns), `860px` (all multi-team boards → 2 columns; 1-team
+Breakpoints: `max-width: 1100px` (4+ teams → 2 columns; column side padding 20px, member gaps tighten so
+two sub-columns of Latin names like "Marta Kowalska" don't wrap at 1024), `860px` (all multi-team boards → 2 columns; 1-team
 board stops splitting), `640px` (phone). Short screens `max-height: 820px` (1024×768, 1366×768) tighten row
 padding and scale rank numerals to 85% — type size of names does not shrink.
 
@@ -125,7 +133,7 @@ JS sets on `.board`: `data-n="1|2|3|4|many"` (many = 5+), `style="--cols:N; --tp
 |---|---|---|---|---|---|
 | 1 | 1 column split 4fr / 8fr: numeral + name left, members right | 140–220px | 30–44px | 26–44px | 24–38px |
 | 2 | 2 | 96–144px | 26–36px | 22–30px | 20–28px |
-| 3 (target) | 3 | 84–120px | 24–32px | 20–30px | 19–27px |
+| 3 (target) | 3 | 84–120px | 24–32px | 19–30px (`1.6vw + 7px`: 23px at 1024) | 18–27px |
 | 4 | 4 (2 under 1100px) | 64–88px | 21–26px | 19–23px | 18–21px |
 | 5–6 | 3 per row | 64–88px | 21–26px | 19–23px | 18–21px |
 | 7–12 | 4 per row | 64–88px | 21–26px | 19–23px | 18–21px |
@@ -152,7 +160,7 @@ members in large type (44px) across up to three sub-columns on the right. See `m
 `1fr 1.7fr 1fr`. Otherwise columns are equal. Under 860px `--tpl` is cleared.
 
 Verified (Chromium screenshots): 3 teams / 28–30 people incl. one 15-member team fit with no scrolling at
-**1440×900 and 1024×768**, member names 30px and 24px respectively. 1 team / 12 people fits at both.
+**1440×900 and 1024×768**, member names 30px and 23px respectively, with a Thai/English mix of names. 1 team / 12 people fits at both.
 
 ### 3.3 Prepare state
 
@@ -167,8 +175,8 @@ Same column rules as the result (columns = teams, up to 3/4 per row; weighted wh
 
 ```js
 window.APP_CONFIG = {
-  title: "ลำดับการรายงานประจำสัปดาห์",
-  subtitle: "Weekly Sync",
+  title: "Weekly report order",
+  subtitle: "Product team sync",
   theme: {
     primary: "#E4002B",      // required — the CI colour
     secondary: "#1A1A1A",    // optional — ink (text, rules). default #15171A
@@ -178,7 +186,7 @@ window.APP_CONFIG = {
 };
 ```
 
-Accepted colour format: `#RGB` or `#RRGGBB` only (case-insensitive). Anything else → default + Thai notice (§9.4).
+Accepted colour format: `#RGB` or `#RRGGBB` only (case-insensitive). Anything else → default + notice (§9.4).
 If `theme` is missing entirely, use `primary: "#D6401A"` (vermilion) and the defaults.
 
 ### 4.2 What derives from what
@@ -224,11 +232,32 @@ on the secondary, its label meets AA in every case the engine allows.
 
 ### 4.4 Team line colours
 
-Harmonised with the CI: 8 hues on the OKLCH wheel starting **60° after** the CI hue, 36° apart
-(`h = ciHue + 60 + 36·i`, i = 0…7), so no team line is ever confused with the accent (±48° of the CI hue stays
-free). Fixed lightness L 0.52 and chroma 0.13 (chroma reduced until in sRGB gamut), then L lowered until ≥ 4.5:1
-on paper, so every line reads equally. If the CI is near-neutral (chroma < 0.04: black, grey) the wheel starts
-at 250°. Team `i` (config order) uses `--team-(i mod 8 + 1)`.
+Harmonised with the CI, but constrained so every line is clean and distinct (no olive, khaki or mud):
+
+1. Candidates: hues every 15° on the OKLCH wheel.
+2. Skip the **55°–135° band** (mustard / olive / khaki / yellow-green) — at the lightness needed for contrast these
+   read as dirt on paper.
+3. Skip **±40° around the CI hue**, so no team line is confused with the accent.
+4. For each hue take L 0.52, C 0.15 (chroma reduced until in sRGB gamut), lowering L until ≥ 4.5:1 on paper;
+   **drop the hue if its chroma ends below 0.11** (no greys).
+5. Pick 8 by farthest-point sampling, starting from the hue opposite the CI. Config order follows pick order, so
+   teams 1–3 (the common case) are always far apart on the wheel.
+6. Neighbouring hues (sorted by hue) alternate lightness: every second one is re-made at L 0.58 (kept ≥ 3.2:1),
+   so even close hues separate by value.
+7. Near-neutral CI (chroma < 0.04: black, grey): no CI band is skipped and sampling starts at 250°.
+
+Team `i` (config order) uses `--team-(i mod 8 + 1)`. Output for the tested CIs (teams 1–8):
+
+| CI | Lines |
+|---|---|
+| vermilion `#D6401A` | `#0C82BF #B6508E #0A7E3A #6358BA #8949A3 #1F68BC #5872D2 #8962C5` |
+| red `#E4002B` | `#0C82BF #0A7E3A #AA55A4 #6358BA #1F68BC #5872D2 #8962C5 #8949A3` |
+| blue `#0B3D91` | `#C0571E #0A7E3A #9B5BB6 #A93B65 #C24D5D #AF3E30 #974391 #B6508E` |
+| green `#00843D` | `#AA55A4 #0D70A4 #C0571E #6358BA #A93B65 #C24D5D #AF3E30 #337BD0` |
+| yellow `#FFD100` | `#5872D2 #A94608 #1B9247 #AA55A4 #A93B65 #0D70A4 #7750B1 #C24D5D` |
+
+The line bar is a non-text graphic, so its requirement is 3:1 on paper (all are ≥ 3.2:1). With 7–8 teams some
+hues are inevitably 30° apart; the alternating lightness plus the team name keep them apart.
 
 A per-team `color` in config overrides its line colour, validated the same way (hex only; darkened in OKLCH to
 ≥ 3:1 on paper if needed).
@@ -243,7 +272,7 @@ Line colour is only used for the 44×8 bar; text is never set in a team colour.
 | muted (computed `#6A6A69`) on paper | ≥ 4.6:1 (engine-enforced) | AA (member numbers, meta, notes only) |
 | accent `#D6401A` on paper (≥ 84px numeral) | 4.0:1 | AA large |
 | white on primary `#D6401A` (button) | 4.56:1 | AA |
-| team lines on paper | ≥ 4.5:1 | above 3:1 non-text |
+| team lines on paper | ≥ 3.2:1 | above 3:1 non-text |
 
 Names (the thing people read) are always ink: AAA everywhere.
 
@@ -261,14 +290,24 @@ Names (the thing people read) are always ink: AAA everywhere.
 
 | Role | Family | Weights |
 |---|---|---|
-| All Thai/Latin text | **Anuphan** (Cadson Demak, OFL 1.1) | 400 (not used yet, ship for safety), 500, 600, 700 |
+| All text: English UI copy and Thai/English names | **Anuphan** (Cadson Demak, OFL 1.1) | 400 (ship for safety), 500, 600, 700 |
 | Numerals only (ranks, member numbers, tally, counts, error numbers) | **Big Shoulders Display** (OFL 1.1) | 700, 800 |
 
-Why: Anuphan is a contemporary loopless Thai sans with a clean Latin — modern, not the "textbook looped" look,
-and very legible at distance. Big Shoulders Display is a condensed signage face built for wayfinding; its
-numerals are tall and narrow, so `01`–`15` stay huge without stealing width. Two families, strict roles.
+Why this pairing, now that the UI is English and names are mixed:
 
-Bundling (`app/fonts/`): woff2 for Anuphan 400/500/600/700 (Thai + Latin subsets) and Big Shoulders Display
+- **Anuphan carries both scripts in one face.** Its Latin was drawn with its Thai (matched x-height to Thai
+  body height, same stroke contrast and weight steps), so a column alternating "Priya Raman" and "ภาณุพงศ์"
+  reads as one typeface, not a Thai font with a fallback Latin. It is loopless and contemporary, not the
+  old-fashioned looped textbook style. Checked in the screenshots: mixed rows share baseline, colour and rhythm.
+  I considered IBM Plex Sans Thai + Plex Sans (good, but more technical/cold, and a second Latin family) and a
+  separate Latin display face for headings (rejected: team names in headings can be Thai, so a Latin-only
+  heading face would fall back mid-word).
+- **Big Shoulders Display is the distinctive Latin face**, restricted to digits — the part of the board that is
+  always Latin. Its tall condensed numerals (wayfinding signage) give the departure-board voice and stay huge
+  without stealing width. Two families, strict roles: words in Anuphan, numbers in Big Shoulders.
+- English UI words (buttons, tally words, meta) are Anuphan 500/600 in sentence case — no tracked capitals.
+
+Bundling (`app/fonts/`): woff2 for Anuphan 400/500/600/700 (Thai + Latin + Latin-ext subsets, for names like “Kowalska”, “Lindqvist”, “Nguyễn”) and Big Shoulders Display
 700/800 (Latin subset is enough — digits only). Include `OFL.txt` for both. `@font-face` with
 `font-display: swap`. Fallback stack: `"Anuphan","Noto Sans Thai","Leelawadee UI","Thonburi",system-ui`.
 (`@fontsource/anuphan` on npm ships the woff2 files; Big Shoulders Display is on Google Fonts / its GitHub repo.)
@@ -280,9 +319,9 @@ Sizes (min → max via `clamp`, max at ≥ 1440):
 | Subtitle | 14 → 16 | 600, muted | 1.4 |
 | Title | 24 → 34 | 700 | 1.3 |
 | Head meta / hint | 15 → 17 | 500, muted | 1.55 |
-| Prepare team name | 20 → 24 | 700 | 1.3 |
-| Prepare count | 26 display | 800 | .82 |
-| Roster name | 18 → 20 | 500 | 1.3 |
+| Prepare team name | 20 → 28 | 700 | 1.3 |
+| Prepare count | 26 → 34 display | 800 | .82 |
+| Roster name | 18 → 24 | 500 | 1.3 |
 | Result rank / team / member | see §3.1 | 800 / 700 / 500 | .82 / 1.2 / 1.3 |
 | Tally numerals | 40 display (32 phone) | 800 | .8 |
 | Tally words | 18 | 600 | |
@@ -291,7 +330,8 @@ Sizes (min → max via `clamp`, max at ≥ 1440):
 | Error title / item | 26 / 19 | 700 / 400 | 1.35 |
 
 Rules: numerals use `font-variant-numeric: tabular-nums`; zero-pad ranks and member numbers to 2 digits
-(`String(n).padStart(2,'0')`). Thai names wrap with `overflow-wrap: break-word` — **never** `anywhere` (it splits
+(`String(n).padStart(2,'0')`). `<html lang="en">`; names are not tagged (unknown language), Chrome still
+line-breaks Thai by dictionary. Names wrap with `overflow-wrap: break-word` — **never** `anywhere` (it splits
 Thai words mid-syllable). Never truncate a name with ellipsis.
 
 ---
@@ -300,9 +340,9 @@ Thai words mid-syllable). Never truncate a name with ellipsis.
 
 | Control / place | Lucide name |
 |---|---|
-| Primary "สุ่มลำดับ" | `shuffle` |
-| Primary "สุ่มใหม่" | `refresh-cw` |
-| Secondary "กลับไปแก้รายชื่อ" | `arrow-left` |
+| Primary "Shuffle" | `shuffle` |
+| Primary "Shuffle again" | `refresh-cw` |
+| Secondary "Edit list" | `arrow-left` |
 | Absent member row (right end) | `user-round-x` |
 | Prepare hint | `mouse-pointer-click` |
 | Config error title / theme notice | `triangle-alert` |
@@ -323,7 +363,7 @@ Only `transform`, `opacity`, `color`, `background-color`, `border-color` animate
 Trigger: primary button, `Space` or `Enter` (prepare or result).
 
 1. **t = 0** — compute the draw. Render the result board immediately in its **final layout** (final names in the
-   DOM). Button → disabled, label "กำลังสุ่ม…". Each rank, team name and member name cell gets class `has-spin`
+   DOM). Button → disabled, label "Shuffling…". Each rank, team name and member name cell gets class `has-spin`
    (its real text `visibility: hidden`) and an absolutely-positioned, single-line `.spin` overlay
    (`white-space: nowrap; overflow: hidden`). Because the real text holds the layout, **nothing reflows** during
    the shuffle, however long the names are.
@@ -336,8 +376,8 @@ Trigger: primary button, `Space` or `Enter` (prepare or result).
    at this moment — the "first up" lands.
 4. **Cascade members top → bottom** (column-major order) — member `j` settles at
    `columnSettle + 40 + j · min(24, 240 / M)` ms with a 200 ms flap.
-5. **End ≤ 700 + 40 + 240 + 200 = 1180 ms.** Re-enable buttons (label "สุ่มใหม่"), move focus to the primary
-   button, announce the result in the live region (§9.5), stamp "สุ่มเมื่อ HH:MM น.".
+5. **End ≤ 700 + 40 + 240 + 200 = 1180 ms.** Re-enable buttons (label "Shuffle again"), move focus to the primary
+   button, announce the result in the live region (§9.5), stamp "Drawn at HH:MM".
 
 Guards: ignore `Space`/`Enter` while spinning. `Esc` while spinning cancels all timers and goes to prepare.
 Use one `setInterval` per board (not per cell) in the real app; WAAPI `element.animate()` for flaps.
@@ -367,8 +407,8 @@ move still happen.
 | State | Behaviour |
 |---|---|
 | Absent member | Row: hollow square, muted + line-through name, `user-round-x` icon; `aria-pressed="true"`. Excluded from the draw. Click again to restore. In-memory only (refresh = everyone present). |
-| Whole team absent | Line bar becomes a 2px outline; name muted; count replaced with tag "ไม่มาทั้งทีม · ข้าม". Team is not drawn and not counted in the tally's team number. |
-| Everyone absent | Primary disabled, label "ไม่มีใครให้สุ่ม"; tally note "ทุกคนถูกตั้งเป็นไม่มา — แตะชื่อเพื่อเลือกกลับ". `Space` does nothing. |
+| Whole team absent | Line bar becomes a 2px outline; name muted; count replaced with tag "All absent · skipped". Team is not drawn and not counted in the tally’s team number. |
+| Everyone absent | Primary disabled, label "Nobody to shuffle"; tally note "Everyone is marked absent — tap a name to bring them back". `Space` does nothing. |
 | Empty config (`teams: []`) | Config error screen (§9.4). |
 | Invalid config | Config error screen: title, numbered list of every problem found, how to fix. Never a blank page. Bar hidden. |
 | Invalid theme colour | Non-blocking: app renders with the default for that input; one muted notice line with `triangle-alert` above the board (§9.4). |
@@ -384,77 +424,82 @@ move still happen.
 
 ---
 
-## 9. Copy (all Thai strings)
+## 9. Copy (English UI)
+
+Voice: short, plain, sentence case, no exclamation marks. Numbers in the tally and counts are set in the display
+face; the words around them in Anuphan. Use the typographic apostrophe (’) and ellipsis (…).
 
 ### 9.1 Prepare
 
 | Where | String |
 |---|---|
-| Hint (head meta) | แตะชื่อคนที่ไม่มา เพื่อข้ามในรอบนี้ |
+| Hint (head meta) | Tap a name to mark absent |
 | Team count | `{present}/{total}` (numerals only, e.g. 14/15) |
-| Whole team absent tag | ไม่มาทั้งทีม · ข้าม |
-| Absent row (visually hidden suffix for screen readers) | (ไม่มา) |
-| Primary | สุ่มลำดับ |
-| Primary, nobody left | ไม่มีใครให้สุ่ม |
-| Tally note, nobody left | ทุกคนถูกตั้งเป็นไม่มา — แตะชื่อเพื่อเลือกกลับ |
+| Whole team absent tag | All absent · skipped |
+| Absent row (visually hidden suffix for screen readers) | (absent) |
+| Roster group label (aria-label) | {team} members |
+| Primary | Shuffle |
+| Primary, nobody left | Nobody to shuffle |
+| Tally note, nobody left | Everyone is marked absent — tap a name to bring them back |
 
 ### 9.2 Result
 
 | Where | String |
 |---|---|
-| Head meta | สุ่มเมื่อ {HH:MM} น. |
-| Hidden heading | ผลการสุ่ม |
-| Primary | สุ่มใหม่ |
-| Primary while spinning | กำลังสุ่ม… |
-| Secondary | กลับไปแก้รายชื่อ |
+| Head meta | Drawn at {HH:MM} (24-hour) |
+| Hidden heading | Draw result |
+| Primary | Shuffle again |
+| Primary while spinning | Shuffling… |
+| Secondary | Edit list |
 
 ### 9.3 Bar / shared
 
 | Where | String |
 |---|---|
-| Tally | `{n}` ทีม · `{p}` คน (numerals in display face, words in Anuphan) |
-| Tally note (absent > 0) | ไม่มา {a} คน |
-| Key caps | Space · Esc (Latin, as on the keyboard) |
-| `title` fallback if config has none | ลำดับการรายงาน |
+| Tally (visual) | **{n}** team / teams · **{p}** person / people · {a} absent — rendered as big numeral + word groups, e.g. "**3** teams  **28** people  2 absent"; the absent part only when a > 0 |
+| Tally (text form, e.g. for screen readers) | 3 teams · 28 people · 2 absent |
+| Key caps | Space · Esc |
+| `title` fallback if config has none | Report order |
+
+Pluralise: 1 team / 2 teams, 1 person / 2 people.
 
 ### 9.4 Config errors and notices
 
-Error screen title: **การตั้งค่าใน config.js ยังไม่ถูกต้อง**
-Summary line: **พบปัญหา {n} ข้อ แก้แล้วรีเฟรชหน้านี้ (กด F5)**
+Error screen title: **config.js needs a fix**
+Summary line: **{n} problem(s) found. Fix them, save, then refresh this page (F5).**
 
 | Problem | Message |
 |---|---|
-| `APP_CONFIG` missing (file absent or syntax error) | ไม่พบการตั้งค่า — ตรวจว่ามีไฟล์ config.js อยู่โฟลเดอร์เดียวกับ index.html และไม่มีจุดผิดในไฟล์ เช่น ลืมจุลภาค ( , ) หรือเครื่องหมายคำพูดไม่ครบ |
-| `teams` missing / not an array | ไม่พบรายการทีม — ต้องมี `teams: [ ... ]` ใน config.js |
-| `teams` empty | ยังไม่มีทีม — เพิ่มอย่างน้อย 1 ทีมใน `teams` |
-| team name empty | ทีมที่ {i} ยังไม่มีชื่อทีม (`name` ว่าง) |
-| duplicate team name | ชื่อทีม “{name}” ซ้ำกัน (ทีมที่ {i} และ {j}) |
-| `members` missing / not an array | ทีม “{name}”: `members` ต้องเป็นรายชื่อ เช่น `["สมชาย", "สมหญิง"]` |
-| `members` empty | ทีม “{name}” ยังไม่มีสมาชิก |
-| member name empty | ทีม “{name}”: ชื่อคนที่ {j} ว่าง |
-| duplicate member in a team | ทีม “{name}” มีชื่อ “{member}” ซ้ำกัน |
+| `APP_CONFIG` missing (file absent or syntax error) | Couldn’t read the settings. Check that config.js is in the same folder as index.html and has no typos — a missing comma or quote is the usual cause. |
+| `teams` missing / not an array | No team list found. config.js needs `teams: [ ... ]`. |
+| `teams` empty | No teams yet. Add at least one team to `teams`. |
+| team name empty | Team {i} has no name (`name` is empty). |
+| duplicate team name | Two teams are called “{name}” (teams {i} and {j}). |
+| `members` missing / not an array | Team “{name}”: `members` must be a list, e.g. `["Somchai", "Emily"]`. |
+| `members` empty | Team “{name}” has no members. |
+| member name empty | Team “{name}”: name {j} is empty. |
+| duplicate member in a team | Team “{name}” lists “{member}” twice. |
 
-`{i}`, `{j}` are 1-based. Error list items are numbered in the display face, `--danger` colour.
+`{i}`, `{j}` are 1-based. Error list items are numbered in the display face, `--danger` colour; wrap each message in a `<span>` (the `<li>` is flex).
 
 Non-blocking notices (one line each, muted 15px with `triangle-alert`, above the board):
 
 | Problem | Notice |
 |---|---|
-| `theme.primary` missing/invalid | สี theme.primary “{value}” ไม่ถูกต้อง — ใช้สีเริ่มต้นแทน (รองรับ #RRGGBB หรือ #RGB) |
-| `theme.background` invalid or too dark | theme.background ใช้ไม่ได้หรือเข้มเกินไปสำหรับธีมสว่าง — ใช้สีเริ่มต้นแทน |
-| `theme.secondary` invalid or too light | theme.secondary ใช้ไม่ได้หรืออ่อนเกินไปจนอ่านไม่ชัด — ใช้สีเริ่มต้นแทน |
-| team `color` invalid | สีของทีม “{name}” ไม่ถูกต้อง — ใช้สีอัตโนมัติแทน |
+| `theme.primary` missing/invalid | theme.primary “{value}” isn’t a colour — using the default. Use #RRGGBB or #RGB. |
+| `theme.background` invalid or too dark | theme.background is missing, invalid or too dark for a light theme — using the default. |
+| `theme.secondary` invalid or too light | theme.secondary is missing, invalid or too light to read — using the default. |
+| team `color` invalid | Team “{name}” has an invalid colour — using an automatic one. |
 
 ### 9.5 Screen reader / live region
 
 - Live region (`aria-live="polite"`, the tally `<p>`), after a shuffle:
-  **สุ่มเสร็จแล้ว ทีมแรกคือ {team} คนแรกคือ {member}**
-- Roster group label: **สมาชิกทีม {team}**
-- `lang="th"` on `<html>`.
+  **Shuffled. {team} goes first, starting with {member}.**
+- `lang="en"` on `<html>`.
 
 ### 9.6 No JavaScript
 
-`<noscript>`: **หน้านี้ต้องเปิด JavaScript จึงจะใช้งานได้**
+`<noscript>`: **This page needs JavaScript to run.**
 
 ---
 
