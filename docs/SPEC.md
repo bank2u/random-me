@@ -18,6 +18,8 @@ An app that randomizes the reporting order for team meetings. A plain HTML page:
 | R10 | "Shuffle again" button | |
 | R11 | Readable, modern (not dated) Thai font + modern icons | Font: Anuphan or IBM Plex Sans Thai (woff2); icons: Lucide (inline SVG) |
 | R12 | Fully offline; copy the folder and open it | No CDN, no ES modules/fetch (because of `file://`); plain `<script src>` only |
+| R13 | CI colour theming | `theme` in `config.js`; the UI derives all colours from it |
+| R14 | Highly creative, distinctive design (avoid generic "UI slop") | One committed concept, described in UX.md |
 
 ## 2. File layout
 
@@ -46,9 +48,15 @@ window.APP_CONFIG = {
     { name: "Frontend", members: ["สมชาย", "สมหญิง", "อนันต์"] },
     { name: "Backend",  members: ["ปิยะ", "วรรณา"] },
   ],
+  theme: {                            // CI (brand) colours
+    primary: "#E4002B",               // required
+    secondary: "#1A1A1A",             // optional
+    background: "#FAF7F2",            // optional
+  },
 };
 ```
 
+- The whole UI theme derives from `theme` (CI colours); text colour on top is picked automatically to stay readable (WCAG AA)
 - `title` is used for both `<title>` and the page heading
 - Per-team `color` is optional (otherwise assigned from the palette)
 - Malformed config (no teams, empty names, duplicate names) → show a Thai explanation on the page, never a white screen

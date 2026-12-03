@@ -4,30 +4,30 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Random Me — mockup</title>
-<!-- MOCKUP ONLY: the real app bundles Anuphan woff2 in app/fonts (no CDN). -->
+<!-- MOCKUP ONLY: the real app bundles Anuphan woff2 in app/fonts (no CDN, no <link> to Google). -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ================================================================
-   TOKENS  (copy into app/css/style.css as-is)
-   ================================================================ */
+/* =====================================================================
+   TOKENS  — copy into app/css/style.css unchanged (see docs/UX.md §3)
+   ===================================================================== */
 :root{
   /* colour */
-  --bg:#F6F6F3;          /* page ground, warm off-white */
+  --bg:#F6F6F3;          /* page ground (warm off-white) */
   --surface:#FFFFFF;     /* cards, chips, action bar */
-  --ink:#1B1D21;         /* text: 16.9:1 on surface, 15.6:1 on bg (AAA) */
-  --muted:#5F6570;       /* secondary text: 5.9:1 surface, 5.4:1 bg (AA) */
-  --line:#E3E4DF;        /* hairlines, card borders */
+  --ink:#1B1D21;         /* text — 16.9:1 on surface, 15.6:1 on bg (AAA) */
+  --muted:#5F6570;       /* secondary text — 5.9:1 surface, 5.4:1 bg (AA) */
+  --line:#E3E4DF;        /* hairline, card border */
   --line-strong:#CFD1CC; /* chip + secondary button border */
   --hover:#F1F1EE;       /* neutral hover fill */
   --pending:#ECEDE9;     /* rank badge while shuffling (ink on it 14.4:1) */
-  --action:#1F4FD1;      /* primary button, focus ring. white on it 6.8:1 */
+  --action:#1F4FD1;      /* primary button + focus ring (white on it 6.8:1) */
   --action-hover:#1A43B3;
-  --danger:#B42318;      /* config error accent */
+  --danger:#B42318;
   --danger-tint:#FDF1F0;
 
-  /* team palette: white on each >= 5.1:1 (AAA for large text) */
+  /* team palette — white on each >= 5.18:1; ink on each tint >= 13:1 */
   --team-1:#2457D6; --team-1-tint:#E9EEFB; /* blue    */
   --team-2:#C2410C; --team-2-tint:#F9ECE7; /* orange  */
   --team-3:#0F766E; --team-3-tint:#E7F1F1; /* teal    */
@@ -38,30 +38,23 @@
   --team-8:#B42318; --team-8-tint:#F8E9E8; /* crimson */
 
   /* radius */
-  --r-sm:10px;  /* kbd, small controls */
-  --r-md:14px;  /* buttons, rank badge */
-  --r-lg:20px;  /* cards / rows */
-  --r-pill:999px;
+  --r-sm:10px; --r-md:14px; --r-lg:20px; --r-pill:999px;
 
-  /* spacing scale */
+  /* spacing */
   --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
   --gut:clamp(16px, 4vw, 48px);
   --maxw:1280px;
 
-  /* shadow (only two) */
+  /* shadow (the only two) */
   --shadow-bar:0 -1px 0 var(--line), 0 -8px 24px rgba(27,29,33,.06);
   --shadow-btn:0 1px 2px rgba(27,29,33,.12);
 
   /* type */
-  --font:"Anuphan", "Noto Sans Thai", "Leelawadee UI", "Thonburi", system-ui, sans-serif;
-  --t-title:clamp(28px, 1.6vw + 18px, 44px);
-  --t-sub:clamp(16px, .3vw + 15px, 20px);
+  --font:"Anuphan","Noto Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --t-title:clamp(26px, 1.4vw + 16px, 40px);
+  --t-sub:clamp(15px, .3vw + 14px, 18px);
   --t-team-prep:clamp(20px, .3vw + 18px, 24px);
   --t-chip:clamp(17px, .15vw + 16px, 19px);
-  --t-rank:clamp(28px, 1.9vw + 18px, 44px);
-  --t-team-res:clamp(24px, 1.3vw + 18px, 38px);
-  --t-member:clamp(20px, .9vw + 16px, 30px);
-  --t-mno:clamp(16px, .35vw + 14px, 20px);
   --t-btn:clamp(18px, .25vw + 17px, 21px);
   --t-small:15px;
 
@@ -70,17 +63,13 @@
   --ease-enter:cubic-bezier(.22,1,.36,1);
 }
 
-/* ================================================================
+/* =====================================================================
    BASE
-   ================================================================ */
+   ===================================================================== */
 *{box-sizing:border-box}
 html,body{margin:0}
-body{
-  font-family:var(--font); color:var(--ink); background:var(--bg);
-  font-size:16px; line-height:1.6;
-  -webkit-font-smoothing:antialiased; text-rendering:optimizeLegibility;
-  font-variant-numeric:tabular-nums;
-}
+body{font-family:var(--font);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.6;
+  -webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
 h1,h2,h3,p,ol,ul{margin:0;padding:0}
 ol,ul{list-style:none}
 button{font:inherit;color:inherit}
@@ -88,25 +77,23 @@ button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--action);outline-offset:2px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* ================================================================
-   APP SHELL
-   ================================================================ */
+/* =====================================================================
+   SHELL: header / main / sticky action bar
+   ===================================================================== */
 .app{min-height:100dvh;display:flex;flex-direction:column}
 .wrap{width:100%;max-width:calc(var(--maxw) + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
-.app-head{padding-top:clamp(24px, 4vw, 56px);padding-bottom:clamp(16px, 2vw, 32px)}
-.app-sub{font-size:var(--t-sub);font-weight:500;color:var(--muted);line-height:1.4;margin-bottom:var(--s-1)}
+.app-head{padding-top:clamp(20px, 2.6vw, 40px);padding-bottom:clamp(16px, 1.7vw, 24px)}
+.app-sub{font-size:var(--t-sub);font-weight:500;color:var(--muted);line-height:1.4}
 .app-title{font-size:var(--t-title);font-weight:700;line-height:1.3;letter-spacing:-.01em;overflow-wrap:anywhere}
-.app-main{flex:1;padding-bottom:var(--s-7)}
+.app-main{flex:1;padding-bottom:var(--s-5)}
 
-/* action bar: sticky bottom, always reachable */
 .bar{position:sticky;bottom:0;z-index:5;background:var(--surface);box-shadow:var(--shadow-bar)}
-.bar__in{display:flex;align-items:center;gap:var(--s-4);min-height:88px;padding-block:var(--s-4)}
-.bar__info{display:flex;align-items:center;gap:var(--s-3);font-size:clamp(17px,.3vw + 16px,20px);font-weight:600;margin-right:auto;min-width:0}
+.bar__in{display:flex;align-items:center;gap:var(--s-4);min-height:80px;padding-block:var(--s-3)}
+.bar__info{display:flex;align-items:center;gap:var(--s-3);font-size:clamp(17px,.3vw + 16px,20px);font-weight:600;margin-right:auto;min-width:0;flex-wrap:wrap}
 .bar__info .icon{font-size:24px;color:var(--muted)}
 .bar__note{font-weight:500;color:var(--muted)}
 .bar__actions{display:flex;align-items:center;gap:var(--s-3)}
 
-/* buttons */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 28px;border-radius:var(--r-md);
   font-size:var(--t-btn);font-weight:600;line-height:1;white-space:nowrap;cursor:pointer;border:1px solid transparent;
   transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
@@ -119,285 +106,237 @@ button{font:inherit;color:inherit}
 }
 .btn:active{transform:translateY(1px) scale(.985);transition-duration:90ms}
 .btn[disabled]{background:var(--pending);color:var(--muted);box-shadow:none;cursor:not-allowed;transform:none}
-.kbd{display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:600;line-height:1;
-  border:1px solid currentColor;opacity:.85}
-.btn--primary .kbd{border-color:rgba(255,255,255,.55);opacity:1}
+.kbd{display:inline-flex;align-items:center;height:26px;padding:0 8px;border-radius:6px;font-size:14px;font-weight:600;line-height:1;border:1px solid currentColor}
+.btn--primary .kbd{border-color:rgba(255,255,255,.6)}
 .btn--secondary .kbd{border-color:var(--line-strong);color:var(--muted)}
 
-/* ================================================================
-   STATE 1 — PREPARE
-   ================================================================ */
-.hint{font-size:var(--t-small);color:var(--muted);margin-bottom:var(--s-5);display:flex;gap:var(--s-2);align-items:center}
-.teams{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:var(--s-5);align-items:start}
+/* =====================================================================
+   PREPARE
+   ===================================================================== */
+.hint{font-size:var(--t-small);color:var(--muted);margin-bottom:var(--s-4);display:flex;gap:var(--s-2);align-items:center}
+.hint .icon{font-size:18px}
+.teams{display:grid;gap:var(--s-5);align-items:start;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
 .team{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s-5)}
 .team__head{display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-4)}
 .team__dot{width:12px;height:12px;border-radius:50%;background:var(--team);flex:none;transform:translateY(-2px)}
 .team__name{font-size:var(--t-team-prep);font-weight:700;line-height:1.35;overflow-wrap:anywhere;min-width:0}
 .team__count{margin-left:auto;font-size:var(--t-small);font-weight:500;color:var(--muted);white-space:nowrap}
 .chips{display:flex;flex-wrap:wrap;gap:var(--s-2)}
-.chip{display:inline-flex;align-items:center;gap:var(--s-2);min-height:44px;max-width:100%;padding:6px 16px;border-radius:var(--r-pill);
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:6px 16px;border-radius:var(--r-pill);
   border:1px solid var(--line-strong);background:var(--surface);font-size:var(--t-chip);font-weight:500;line-height:1.35;text-align:left;
-  overflow-wrap:anywhere;cursor:pointer;transition:background-color 150ms var(--ease),border-color 150ms var(--ease),color 150ms var(--ease),transform 90ms var(--ease)}
+  overflow-wrap:anywhere;cursor:pointer;
+  transition:background-color 150ms var(--ease),border-color 150ms var(--ease),color 150ms var(--ease),transform 90ms var(--ease)}
 .chip .icon{font-size:18px;display:none}
 @media (hover:hover) and (pointer:fine){.chip:hover{background:var(--hover);border-color:#B9BBB5}}
 .chip:active{transform:scale(.97)}
-.chip[aria-pressed="true"]{background:transparent;border-style:dashed;color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px}
+.chip[aria-pressed="true"]{background:transparent;border-style:dashed;color:var(--muted);text-decoration:line-through;text-decoration-thickness:2px;padding-left:12px}
 .chip[aria-pressed="true"] .icon{display:block}
 .team--empty{background:transparent;border-style:dashed}
 .team--empty .team__dot{background:transparent;box-shadow:inset 0 0 0 2px var(--team)}
 .team--empty .team__count{color:var(--ink)}
 
-/* ================================================================
-   STATE 2 — RESULT
-   ================================================================ */
-.result{display:flex;flex-direction:column;gap:var(--s-4)}
-.row{display:grid;grid-template-columns:auto 1fr;grid-template-areas:"rank name" "rank members";column-gap:var(--s-5);align-items:start;background:var(--surface);border:1px solid var(--line);
-  border-radius:var(--r-lg);padding:var(--s-5) var(--s-6)}
-.rank{grid-area:rank;display:grid;place-items:center;width:clamp(52px,3.4vw + 34px,80px);aspect-ratio:1;border-radius:var(--r-md);background:var(--team);color:#fff;
+/* =====================================================================
+   RESULT — one column per team, sized by team count (UX.md §2.4)
+   .result[data-n="1|2|3|4|many"] ; each .card gets --mcols / --mrows
+   ===================================================================== */
+.result{display:grid;gap:var(--s-5);align-items:stretch;grid-template-columns:repeat(var(--cols),minmax(0,1fr))}
+.result[data-n="1"]{--rank:clamp(64px,4vw + 32px,96px);  --t-rank:clamp(36px,2.4vw + 16px,56px);--t-team:clamp(28px,1.9vw + 12px,44px);--t-member:clamp(24px,1.1vw + 18px,36px);--mgap-x:var(--s-7)}
+.result[data-n="2"]{--rank:clamp(56px,2.6vw + 36px,72px);--t-rank:clamp(30px,1.6vw + 18px,42px);--t-team:clamp(24px,1.2vw + 15px,34px);--t-member:clamp(22px,.85vw + 16px,30px);--mgap-x:var(--s-6)}
+.result[data-n="3"]{--rank:clamp(48px,2vw + 30px,64px);  --t-rank:clamp(26px,1.3vw + 16px,36px);--t-team:clamp(22px,1vw + 14px,30px);  --t-member:clamp(20px,.75vw + 15px,28px);--mgap-x:var(--s-5)}
+.result[data-n="4"],
+.result[data-n="many"]{--rank:clamp(44px,1.4vw + 30px,56px);--t-rank:clamp(24px,.9vw + 17px,30px);--t-team:clamp(20px,.6vw + 15px,26px);--t-member:clamp(19px,.45vw + 15px,24px);--mgap-x:var(--s-5)}
+
+.card{--team:var(--team-1);background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--team);border-radius:var(--r-lg);
+  padding:var(--s-5) var(--s-5) var(--s-5);min-width:0}
+.card__head{display:flex;align-items:center;gap:var(--s-4);margin-bottom:var(--s-4)}
+.rank{display:grid;place-items:center;flex:none;width:var(--rank);aspect-ratio:1;border-radius:var(--r-md);background:var(--team);color:#fff;
   font-size:var(--t-rank);font-weight:700;line-height:1;transition:background-color 160ms var(--ease),color 160ms var(--ease)}
-.row__name{grid-area:name;align-self:center;font-size:var(--t-team-res);font-weight:700;line-height:1.3;overflow-wrap:anywhere;margin-bottom:var(--s-3);
-  min-height:calc(var(--t-team-res)*1.3)}
-.members{grid-area:members;display:flex;flex-wrap:wrap;gap:var(--s-3) var(--s-6)}
-.member{display:flex;align-items:center;gap:var(--s-3);min-width:0}
-.mno{display:grid;place-items:center;flex:none;width:calc(var(--t-mno)*1.9);aspect-ratio:1;border-radius:50%;
-  background:var(--team-tint);color:var(--ink);font-size:var(--t-mno);font-weight:700;line-height:1}
-.mname{font-size:var(--t-member);font-weight:500;line-height:1.35;overflow-wrap:anywhere}
+.card__name{font-size:var(--t-team);font-weight:700;line-height:1.25;overflow-wrap:anywhere;min-width:0}
 
-/* in-between frame while shuffling (mockup shows it frozen) */
-.row.is-pending .rank{background:var(--pending);color:var(--ink)}
-.row.is-pending .row__name{color:var(--muted)}
-.row.is-pending .members{visibility:hidden}
+/* members: numbered, column-major (1..8 down the left, 9..15 down the right) */
+.members{display:grid;grid-auto-flow:column;column-gap:var(--mgap-x);row-gap:6px;
+  grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
+.card[style*="--mcols:2"] .members,.card[style*="--mcols:3"] .members{--t-member-k:.88}
+.member{display:flex;align-items:flex-start;gap:var(--s-3);min-width:0}
+.mno{display:grid;place-items:center;flex:none;width:calc(var(--t-member)*1.3*var(--t-member-k,1));height:calc(var(--t-member)*1.3*var(--t-member-k,1));border-radius:50%;
+  background:var(--team-tint);color:var(--ink);font-size:calc(var(--t-member)*.62*var(--t-member-k,1));font-weight:700;line-height:1;margin-top:calc(var(--t-member)*.05)}
+.mname{font-size:calc(var(--t-member)*var(--t-member-k,1));font-weight:500;line-height:1.35;overflow-wrap:anywhere;min-width:0}
 
-/* ================================================================
+/* shuffling frame */
+.card.is-pending{border-top-color:var(--pending)}
+.card.is-pending .rank{background:var(--pending);color:var(--ink)}
+.card.is-pending .card__name{color:var(--muted)}
+.card.is-pending .members{visibility:hidden}
+
+/* =====================================================================
    CONFIG ERROR
-   ================================================================ */
+   ===================================================================== */
 .error{max-width:760px;background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--danger);border-radius:var(--r-lg);padding:var(--s-6)}
-.error__head{display:flex;gap:var(--s-3);align-items:center;font-size:24px;font-weight:700;margin-bottom:var(--s-2)}
+.error__head{display:flex;gap:var(--s-3);align-items:center;font-size:24px;font-weight:700;line-height:1.35;margin-bottom:var(--s-2)}
 .error__head .icon{font-size:28px;color:var(--danger)}
 .error p{font-size:18px;color:var(--muted)}
 .error ul{margin:var(--s-4) 0;display:flex;flex-direction:column;gap:var(--s-2)}
 .error li{font-size:18px;background:var(--danger-tint);border-radius:var(--r-sm);padding:10px 16px;overflow-wrap:anywhere}
 .error code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em}
 
-/* ================================================================
+/* =====================================================================
    RESPONSIVE
-   ================================================================ */
+   ===================================================================== */
+@media (max-width:1100px){ .teams[data-n="many"], .teams[data-n="4"]{--cols:2 !important} .result[data-n="many"],.result[data-n="4"]{--cols:2 !important} }
+@media (max-width:860px){ .teams{--cols:2 !important} .result:not([data-n="1"]){--cols:2 !important} }
 @media (max-width:640px){
-  .bar__in{flex-wrap:wrap;min-height:0;gap:var(--s-3)}
+  .teams,.result{--cols:1 !important}
+  .card .members{--mcols:1 !important;grid-auto-flow:row;grid-template-rows:none}
+  .card{--t-member-k:1 !important}
+  .bar__in{flex-wrap:wrap;gap:var(--s-3)}
   .bar__info{width:100%;font-size:17px}
   .bar__actions{width:100%}
   .bar__actions .btn{flex:1;padding:0 16px}
-  .bar__actions .btn--secondary{flex:0 0 auto}
   .kbd{display:none}
-  .row{grid-template-areas:"rank name" "members members";column-gap:var(--s-3);padding:var(--s-4) var(--s-4) var(--s-5)}
-  .row__name{margin:0}
-  .members{margin-top:var(--s-3)}
-  .members{flex-direction:column;gap:var(--s-2);padding-left:4px}
-  .team{padding:var(--s-4) var(--s-4) var(--s-5)}
+  .team,.card{padding:var(--s-4) var(--s-4) var(--s-5)}
 }
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0ms !important;animation-duration:0ms !important}}
 
-/* reduced motion: kill transforms, keep instant colour changes */
-@media (prefers-reduced-motion:reduce){
-  *,*::before,*::after{transition-duration:0ms !important;animation-duration:0ms !important}
-}
-
-/* ================================================================
-   MOCKUP-ONLY FRAME LABELS (not part of the app)
-   ================================================================ */
-.mk-label{font:600 14px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:#1B1D21;padding:8px var(--gut)}
-.mk-sep{height:48px;background:repeating-linear-gradient(45deg,#e9e9e5 0 8px,#f2f2ef 8px 16px)}
+/* =====================================================================
+   MOCKUP-ONLY frame tags (not part of the app)
+   ===================================================================== */
+.frame{position:relative}
+.frame + .frame{border-top:8px solid #1B1D21}
+.mk-tag{position:absolute;top:0;right:0;z-index:9;font:600 12px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:#1B1D21;padding:4px 10px;border-bottom-left-radius:8px}
 </style>
 </head>
 <body>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <!-- Lucide v1.x, ISC -->
+  <!-- Lucide (lucide-static 1.86), ISC licence -->
   <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
   <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
   <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><path d="M16 3.128a4 4 0 0 1 0 7.744"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><circle cx="9" cy="7" r="4"/></symbol>
   <symbol id="i-user-round-x" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5"/><path d="M2 21a8 8 0 0 1 11.531-7.18"/><path d="m21.5 16.5-5 5"/><circle cx="10" cy="8" r="5"/></symbol>
   <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
-  <symbol id="i-hand-pointer" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></symbol>
 </svg>
 
-<!-- =============================================================
-     STATE 1 — PREPARE
-     ============================================================= -->
-<div class="mk-label" id="prepare">สถานะ 1 · เตรียมสุ่ม (prepare)</div>
-<div class="app" data-state="prepare">
-  <header class="app-head wrap">
-    <p class="app-sub">Weekly Sync</p>
-    <h1 class="app-title">ลำดับการรายงานประจำสัปดาห์</h1>
-  </header>
-
-  <main class="app-main wrap">
-    <p class="hint"><svg class="icon" style="font-size:18px"><use href="#i-hand-pointer"/></svg>แตะชื่อคนที่ไม่มา เพื่อเอาออกจากการสุ่มครั้งนี้</p>
-
-    <div class="teams">
-      <section class="team" style="--team:var(--team-1)">
-        <div class="team__head"><span class="team__dot"></span><h2 class="team__name">Frontend</h2><span class="team__count">3/4 คน</span></div>
-        <div class="chips">
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>สมชาย</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>สมหญิง</button>
-          <button class="chip" aria-pressed="true"><svg class="icon"><use href="#i-user-round-x"/></svg>อนันต์</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล</button>
-        </div>
-      </section>
-
-      <section class="team" style="--team:var(--team-2)">
-        <div class="team__head"><span class="team__dot"></span><h2 class="team__name">Backend</h2><span class="team__count">3 คน</span></div>
-        <div class="chips">
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>ปิยะ</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>วรรณา</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>กิตติพงษ์</button>
-        </div>
-      </section>
-
-      <section class="team" style="--team:var(--team-3)">
-        <div class="team__head"><span class="team__dot"></span><h2 class="team__name">Design &amp; Research</h2><span class="team__count">3 คน</span></div>
-        <div class="chips">
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>มาลี</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>ธนพร</button>
-          <button class="chip" aria-pressed="false"><svg class="icon"><use href="#i-user-round-x"/></svg>ศุภชัย</button>
-        </div>
-      </section>
-
-      <section class="team team--empty" style="--team:var(--team-4)">
-        <div class="team__head"><span class="team__dot"></span><h2 class="team__name">QA</h2><span class="team__count">ไม่มาทั้งทีม</span></div>
-        <div class="chips">
-          <button class="chip" aria-pressed="true"><svg class="icon"><use href="#i-user-round-x"/></svg>ประภาส</button>
-          <button class="chip" aria-pressed="true"><svg class="icon"><use href="#i-user-round-x"/></svg>จันทร์เพ็ญ</button>
-        </div>
-      </section>
-    </div>
-  </main>
-
-  <footer class="bar">
-    <div class="wrap bar__in">
-      <p class="bar__info" aria-live="polite"><svg class="icon"><use href="#i-users"/></svg><span>3 ทีม · 9 คน</span><span class="bar__note">(ไม่มา 3)</span></p>
-      <div class="bar__actions">
-        <button class="btn btn--primary"><svg class="icon"><use href="#i-shuffle"/></svg>สุ่มลำดับ<span class="kbd">Space</span></button>
-      </div>
-    </div>
-  </footer>
-</div>
-
-<div class="mk-sep"></div>
-
-<!-- =============================================================
-     STATE 2 — RESULT
-     ============================================================= -->
-<div class="mk-label" id="result">สถานะ 2 · ผลสุ่ม (result) — กด “เล่น animation” เพื่อดู motion</div>
-<div class="app" data-state="result">
-  <header class="app-head wrap">
-    <p class="app-sub">Weekly Sync</p>
-    <h1 class="app-title">ลำดับการรายงานประจำสัปดาห์</h1>
-  </header>
-
-  <main class="app-main wrap">
-    <h2 class="sr-only">ผลการสุ่ม</h2>
-    <ol class="result" id="result-list">
-      <li class="row" style="--team:var(--team-2);--team-tint:var(--team-2-tint)">
-        <div class="rank">1</div>
-        <h3 class="row__name">Backend</h3>
-        <ol class="members">
-            <li class="member"><span class="mno">1</span><span class="mname">วรรณา</span></li>
-            <li class="member"><span class="mno">2</span><span class="mname">กิตติพงษ์</span></li>
-            <li class="member"><span class="mno">3</span><span class="mname">ปิยะ</span></li>
-          </ol>
-      </li>
-      <li class="row" style="--team:var(--team-3);--team-tint:var(--team-3-tint)">
-        <div class="rank">2</div>
-        <h3 class="row__name">Design &amp; Research</h3>
-        <ol class="members">
-            <li class="member"><span class="mno">1</span><span class="mname">ศุภชัย</span></li>
-            <li class="member"><span class="mno">2</span><span class="mname">มาลี</span></li>
-            <li class="member"><span class="mno">3</span><span class="mname">ธนพร</span></li>
-          </ol>
-      </li>
-      <li class="row" style="--team:var(--team-1);--team-tint:var(--team-1-tint)">
-        <div class="rank">3</div>
-        <h3 class="row__name">Frontend</h3>
-        <ol class="members">
-            <li class="member"><span class="mno">1</span><span class="mname">ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล</span></li>
-            <li class="member"><span class="mno">2</span><span class="mname">สมชาย</span></li>
-            <li class="member"><span class="mno">3</span><span class="mname">สมหญิง</span></li>
-          </ol>
-      </li>
-    </ol>
-  </main>
-
-  <footer class="bar">
-    <div class="wrap bar__in">
-      <p class="bar__info"><svg class="icon"><use href="#i-users"/></svg><span>3 ทีม · 9 คน</span><span class="bar__note">(ไม่มา 3)</span></p>
-      <div class="bar__actions">
-        <button class="btn btn--secondary" id="back"><svg class="icon"><use href="#i-arrow-left"/></svg><span class="btn__label">กลับไปแก้รายชื่อ</span><span class="kbd">Esc</span></button>
-        <button class="btn btn--primary" id="replay"><svg class="icon"><use href="#i-refresh-cw"/></svg>สุ่มใหม่<span class="kbd">Space</span></button>
-      </div>
-    </div>
-  </footer>
-</div>
-
-<div class="mk-sep"></div>
-
-<!-- =============================================================
-     SHUFFLE FRAME (frozen at ~500 ms) + CONFIG ERROR
-     ============================================================= -->
-<div class="mk-label">ระหว่างสุ่ม · frame ที่ ~500ms (แถว 1 ล็อกแล้ว, แถว 2–3 ยังสลับชื่อ)</div>
-<div class="wrap" style="padding-block:32px">
-  <ol class="result">
-    <li class="row" style="--team:var(--team-2);--team-tint:var(--team-2-tint)">
-      <div class="rank">1</div>
-        <h3 class="row__name">Backend</h3>
-        <ol class="members"><li class="member"><span class="mno">1</span><span class="mname">วรรณา</span></li><li class="member" style="opacity:.4;transform:translateY(6px)"><span class="mno">2</span><span class="mname">กิตติพงษ์</span></li></ol>
-    </li>
-    <li class="row is-pending" style="--team:var(--team-3);--team-tint:var(--team-3-tint)">
-      <div class="rank">2</div>
-        <h3 class="row__name">Frontend</h3>
-        <ol class="members"><li class="member"><span class="mno">1</span><span class="mname">—</span></li></ol>
-    </li>
-  </ol>
-</div>
-
-<div class="mk-label">config ผิด (invalid config)</div>
-<div class="app" style="min-height:0">
-  <header class="app-head wrap"><h1 class="app-title">Random Me</h1></header>
-  <main class="app-main wrap">
-    <section class="error" role="alert">
-      <h2 class="error__head"><svg class="icon"><use href="#i-triangle-alert"/></svg>การตั้งค่าใน config.js ยังไม่ถูกต้อง</h2>
-      <p>พบปัญหา 2 ข้อ</p>
-      <ul>
-        <li>ทีมลำดับที่ 3 ยังไม่มีชื่อทีม (<code>name</code> ว่าง)</li>
-        <li>ทีม “Backend”: ชื่อ “ปิยะ” ซ้ำกัน</li>
-      </ul>
-      <p>แก้ไฟล์ <code>config.js</code> แล้วรีเฟรชหน้านี้ (F5)</p>
-    </section>
-  </main>
-</div>
+<div id="frames"></div>
 
 <script>
-/* Mockup-only reference of the shuffle + reveal motion (UX.md §6). */
+/* =====================================================================
+   MOCKUP DATA + a reference renderer. Markup produced here = markup the
+   app should produce (UX.md §2). Frames are tagged with data-frame.
+   ===================================================================== */
+const TITLE = 'ลำดับการรายงานประจำสัปดาห์', SUB = 'Weekly Sync';
+const T30 = [ // typical: 3 teams, 30 people, one team at the 15 cap
+  { name:'Frontend', members:['สมชาย','สมหญิง','อนันต์','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','ธีรเดช','กมลวรรณ','ชยพล','อรอุมา','วีระยุทธ','ปวีณา','ภาณุพงศ์','ศิริพร','เอกชัย','จิราพร'] },
+  { name:'Backend',  members:['ปิยะ','วรรณา','กิตติพงษ์','สุนิสา','ธนากร','ประเสริฐ','นภัสสร','วิชัย'] },
+  { name:'Design & Research', members:['มาลี','ธนพร','ศุภชัย','รัตนา','อภิชาติ','สุดารัตน์','ปรีชา'] },
+];
+const ABSENT = new Set(['Frontend|อนันต์','Backend|วิชัย']);
+const ORDER = [ // a sample draw (team order + member order), using indices into T30
+  { t:1, m:[3,0,5,1,2,6,4] },
+  { t:0, m:[9,3,0,11,6,13,1,8,4,14,10,5,12,7] },
+  { t:2, m:[2,0,4,1,6,3,5] },
+];
+const ONE = [{ name:'ทีมพัฒนาผลิตภัณฑ์', members:['สมชาย','สมหญิง','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','ธีรเดช','กมลวรรณ','ชยพล','อรอุมา','วีระยุทธ','ปวีณา','ภาณุพงศ์','ศิริพร'] }];
+const SIX = ['Frontend','Backend','Design','QA','Data','Mobile'].map((n,i)=>({name:n,members:T30[i%3].members.slice(0,[5,4,3,4,2,5][i])}));
+
+const icon = id => `<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const nKey = n => n>=5 ? 'many' : String(n);
+const colsFor = n => Math.min(n, n===4 ? 4 : 3);          // desktop column count
+const mcolsFor = (n, m) => {                               // member columns inside a card
+  if (n === 1) return m <= 5 ? 1 : m <= 10 ? 2 : 3;
+  if (n === 2) return m <= 8 ? 1 : 2;
+  if (n === 3) return m <= 10 ? 1 : 2;
+  return m <= 8 ? 1 : 2;
+};
+const teamVar = i => `--team:var(--team-${i%8+1});--team-tint:var(--team-${i%8+1}-tint)`;
+
+function shell(tag, inner, bar){
+  return `<section class="frame app" data-frame="${tag}"><span class="mk-tag">${tag}</span>
+  <header class="app-head wrap"><p class="app-sub">${SUB}</p><h1 class="app-title">${TITLE}</h1></header>
+  <main class="app-main wrap">${inner}</main>
+  <footer class="bar"><div class="wrap bar__in">${bar}</div></footer></section>`;
+}
+function counter(teams, people, absent){
+  return `<p class="bar__info" aria-live="polite">${icon('users')}<span>${teams} ทีม · ${people} คน</span>${absent?`<span class="bar__note">(ไม่มา ${absent})</span>`:''}</p>`;
+}
+function prepare(tag, teams){
+  let people=0, absent=0, live=0;
+  const cards = teams.map((t,i)=>{
+    const here = t.members.filter(m=>!ABSENT.has(t.name+'|'+m)).length;
+    people+=here; absent+=t.members.length-here; if(here) live++;
+    const count = here===0 ? 'ไม่มาทั้งทีม' : here===t.members.length ? `${here} คน` : `${here}/${t.members.length} คน`;
+    return `<section class="team${here?'':' team--empty'}" style="${teamVar(i)}">
+      <div class="team__head"><span class="team__dot"></span><h2 class="team__name">${esc(t.name)}</h2><span class="team__count">${count}</span></div>
+      <div class="chips">${t.members.map(m=>`<button class="chip" aria-pressed="${ABSENT.has(t.name+'|'+m)}">${icon('user-round-x')}${esc(m)}</button>`).join('')}</div></section>`;
+  }).join('');
+  return shell(tag,
+    `<p class="hint">${icon('pointer')}แตะชื่อคนที่ไม่มา เพื่อเอาออกจากการสุ่มครั้งนี้</p>
+     <div class="teams" data-n="${nKey(teams.length)}" style="--cols:${colsFor(teams.length)}">${cards}</div>`,
+    counter(live, people, absent) +
+    `<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}สุ่มลำดับ<span class="kbd">Space</span></button></div>`);
+}
+function card(team, colourIndex, rank, n){
+  const m = team.members.length, mc = mcolsFor(n, m);
+  return `<li class="card" style="${teamVar(colourIndex)};--mcols:${mc};--mrows:${Math.ceil(m/mc)}">
+    <div class="card__head"><span class="rank">${rank}</span><h2 class="card__name">${esc(team.name)}</h2></div>
+    <ol class="members">${team.members.map((p,j)=>`<li class="member"><span class="mno">${j+1}</span><span class="mname">${esc(p)}</span></li>`).join('')}</ol></li>`;
+}
+function result(tag, drawn, absentCount, id){ // drawn: [{team, colourIndex}]
+  const n = drawn.length, people = drawn.reduce((a,d)=>a+d.team.members.length,0);
+  return shell(tag,
+    `<h2 class="sr-only">ผลการสุ่ม</h2><ol class="result"${id?` id="${id}"`:''} data-n="${nKey(n)}" style="--cols:${colsFor(n)}">
+      ${drawn.map((d,i)=>card(d.team,d.colourIndex,i+1,n)).join('')}</ol>`,
+    counter(n, people, absentCount) +
+    `<div class="bar__actions">
+       <button class="btn btn--secondary">${icon('arrow-left')}กลับไปแก้รายชื่อ<span class="kbd">Esc</span></button>
+       <button class="btn btn--primary" data-replay>${icon('refresh-cw')}สุ่มใหม่<span class="kbd">Space</span></button></div>`);
+}
+
+const drawn30 = ORDER.map(o=>{
+  const t=T30[o.t];
+  return { colourIndex:o.t, team:{ name:t.name, members:o.m.map(k=>t.members[k]) } };
+});
+const drawnOne = [{ colourIndex:0, team:{ name:ONE[0].name, members:[...ONE[0].members].reverse() } }];
+const drawnSix = [3,0,5,1,4,2].map(k=>({colourIndex:k, team:SIX[k]}));
+
+document.getElementById('frames').innerHTML =
+  prepare('prepare-3x30', T30) +
+  result('result-3x30', drawn30, 2, 'live') +
+  result('result-1team', drawnOne, 0) +
+  result('result-6teams', drawnSix, 0) +
+  shell('config-error', `<section class="error" role="alert">
+      <h2 class="error__head">${icon('triangle-alert')}การตั้งค่าใน config.js ยังไม่ถูกต้อง</h2>
+      <p>พบปัญหา 2 ข้อ</p>
+      <ul><li>ทีมที่ 3 ยังไม่มีชื่อทีม (<code>name</code> ว่าง)</li><li>ทีม “Backend”: ชื่อ “ปิยะ” ซ้ำกัน</li></ul>
+      <p>แก้ไฟล์ <code>config.js</code> แล้วรีเฟรชหน้านี้ (กด F5)</p></section>`, '');
+
+/* =====================================================================
+   Reference motion (UX.md §6). Click "สุ่มใหม่" in any result frame.
+   ===================================================================== */
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-document.getElementById('replay').addEventListener('click', () => {
-  const rows = [...document.querySelectorAll('#result-list .row')];
-  const names = rows.map(r => r.querySelector('.row__name').textContent);
-  if (reduce) { rows.forEach(r=>r.animate([{opacity:0},{opacity:1}],{duration:150})); return; }
-  const N = rows.length, step = Math.min(80, 320 / N);
-  rows.forEach((row, i) => {
-    const nameEl = row.querySelector('.row__name'), final = names[i];
-    const members = [...row.querySelectorAll('.member')];
-    row.classList.add('is-pending');
-    const t = setInterval(() => nameEl.textContent = names[Math.floor(Math.random()*N)], 60);
-    setTimeout(() => {
-      clearInterval(t); nameEl.textContent = final;
-      row.classList.remove('is-pending');
-      row.querySelector('.rank').animate([{transform:'scale(.9)'},{transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'});
-      const ms = Math.min(40, 240 / members.length);
-      members.forEach((m, j) => m.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
-        {duration:280, delay:60 + j*ms, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
-    }, 480 + i*step);
+function play(list){
+  const cards = [...list.querySelectorAll('.card')];
+  if (reduce){ list.animate([{opacity:0},{opacity:1}],{duration:150}); return; }
+  const names = cards.map(c=>c.querySelector('.card__name').textContent);
+  const pool = names.length > 1 ? names : names.concat(['…']);
+  const N = cards.length, step = Math.min(120, 360/N);
+  cards.forEach((c,i)=>{
+    const el = c.querySelector('.card__name'), members=[...c.querySelectorAll('.member')];
+    c.classList.add('is-pending');
+    const tick = setInterval(()=>{ el.textContent = pool[(Math.random()*pool.length)|0]; }, 60);
+    setTimeout(()=>{
+      clearInterval(tick); el.textContent = names[i]; c.classList.remove('is-pending');
+      c.querySelector('.rank').animate([{transform:'scale(.92)'},{transform:'scale(1)'}],{duration:200,easing:'cubic-bezier(.22,1,.36,1)'});
+      const gap = Math.min(30, 300/members.length);
+      members.forEach((m,j)=>m.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],
+        {duration:260, delay:40 + j*gap, easing:'cubic-bezier(.22,1,.36,1)', fill:'backwards'}));
+    }, 420 + i*step);
   });
+}
+document.addEventListener('click', e=>{
+  const b = e.target.closest('[data-replay]'); if (b) play(b.closest('.frame').querySelector('.result'));
 });
 </script>
 </body>
