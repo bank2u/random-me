@@ -18,7 +18,7 @@
   var colsFor = function (n) { return n <= 4 ? n : (n <= 6 ? 3 : 4); };
   function mcolsFor(n, m, prep) {
     if (prep) return m > 10 ? 2 : 1;
-    if (n === 1) return m <= 6 ? 1 : m <= 14 ? 2 : 3;   /* 1 team: sizes are then fitted to the screen (fitOne) */
+    if (n === 1) return m <= 5 ? 1 : m <= 12 ? 2 : 3;   /* 1 team (full width): sizes are then fitted to the screen (fitOne) */
     if (n === 2) return m <= 8 ? 1 : 2;
     if (n === 3) return m <= 9 ? 1 : 2;
     return m <= 8 ? 1 : 2;

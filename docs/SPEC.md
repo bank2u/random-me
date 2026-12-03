@@ -22,7 +22,7 @@ An app that randomizes the reporting order for team meetings. A plain HTML page:
 | R14 | Highly creative, distinctive design (avoid generic "UI slop") | One committed concept, described in UX.md |
 | R16 | Moderator highlights who is speaking | Click a name in the result (or ↑/↓) → row fills with its team colour; one at a time |
 | R17 | Team `name` may be empty | Shown as today's date, `dd-MMM-yyyy` |
-| R18 | 1 team fills the screen | Member type is fitted to the laptop screen (no scroll, at most ~10% of names wrap) |
+| R18 | 1 team fills the screen | No "01" numeral; team name heads the board; member type is fitted to the laptop screen (no scroll, at most ~10% of names wrap) |
 | R15 | Each team may have a team lead who always speaks last in that team | Optional `lead` per team in `config.js`; may or may not also be in `members` (one person); absent lead = no lead that round; shown with a subtle tint, no badge (UX.md §8a) |
 
 ## 2. File layout

@@ -294,3 +294,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .board--result .member.is-speaking{--speak:color-mix(in oklab, var(--team) 74%, #000);background:var(--speak);color:var(--paper);box-shadow:none;border-top-color:var(--speak)}
 .board--result .member.is-speaking .mno{color:var(--paper)}
 .board--result .member.is-speaking + .member{border-top-color:color-mix(in oklab, var(--team) 74%, #000)}
+
+/* 1 team: no order to show between teams, so no "01". The team name heads the board and the
+   names take the full width (fitOne then sizes them to the screen). */
+.board--result[data-n="1"] .rank{display:none}
+.board--result[data-n="1"] .col,
+.board--result[data-n="1"][data-dense] .col{display:block}
+.board--result[data-n="1"] .col__head{flex-direction:row;align-items:flex-end;margin:0 0 var(--s-4)}
+.board--result[data-n="1"] .col__name{padding-top:0}
