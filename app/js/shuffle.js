@@ -81,8 +81,10 @@
       var seen = {};
       cfg.teams.forEach(function (t, i) {
         var n = i + 1, name = t && str(t.name);
-        if (!name) {
-          errors.push('Team ' + n + ' has no name (`name` is empty).');
+        if (t && t.name !== undefined && t.name !== null && typeof t.name !== 'string') {
+          errors.push('Team ' + n + ': `name` must be text in quotes, e.g. `"Frontend"` (or leave it empty to show today\'s date).');
+        } else if (!name) {
+          /* empty name is allowed: the page shows today's date (dd-MMM-yyyy) in its place */
         } else if (Object.prototype.hasOwnProperty.call(seen, name)) {
           errors.push('Two teams are called “' + name + '” (teams ' + seen[name] + ' and ' + n + ').');
         } else {

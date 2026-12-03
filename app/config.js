@@ -34,7 +34,8 @@ window.APP_CONFIG = {
   },
 
   /* Teams, in any order (they are shuffled anyway). Each team has:
-       name     the team name
+       name     the team name. Leave it empty ("") or delete the line to show
+                today's date instead, e.g. 03-Dec-2026.
        members  the list of people
        lead     optional. The team lead: always speaks LAST in their team,
                 however the rest are shuffled. They get a subtle tint on their

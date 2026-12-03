@@ -17,7 +17,8 @@ Open `config.js` in any text editor (Notepad is fine), edit it, save, and refres
 
 - `title` / `subtitle`: the heading of the page.
 - `teams`: one entry per team, each with a `name` and a list of `members`. Thai, English or mixed names are fine.
-  Team names must be unique, and so must the names inside one team.
+  Team names must be unique, and so must the names inside one team. Leave `name` empty (`""`) or out to show today's
+  date in its place (`dd-MMM-yyyy`, e.g. `03-Dec-2026`).
 - `lead` (optional, per team): the team lead, e.g. `lead: "Somchai"`. The lead always speaks last in their team and their row
   has a subtle tint. They may or may not also be listed in `members` (same person either way). Mark them absent like anyone
   else and the team simply has no lead that round. Leave the line out for a team without a lead.
@@ -34,10 +35,10 @@ theme: {
 }
 ```
 
-The primary colour is used for the Shuffle button, the first team's number and the focus outline. Text on the button
-switches between white and dark automatically, and colours that would be hard to read are adjusted (a very light
-brand colour such as yellow is shown as a bar behind the first number). The background must be light and the text
-colour dark; otherwise the defaults are used and a note appears on the page.
+The primary colour is used for the top rule, the Shuffle button and the focus outline; `secondary` is the text colour and
+the bottom bar. Text on the button switches between white and dark automatically. Colours are never thrown away: a
+secondary that is too light is deepened (same hue) until it reads well, and a background that is too dark becomes a pale
+tint of itself. Only a value that is not a colour (`#RRGGBB` or `#RGB`) falls back to the default, with a note on the page.
 
 ## Keyboard shortcuts
 
@@ -45,6 +46,8 @@ colour dark; otherwise the defaults are used and a note appears on the page.
 |---|---|
 | `Space` or `Enter` | Shuffle / Shuffle again |
 | `Esc` | Back to the list (from the result) |
+| Click a name (result) | Highlight who is speaking now; click again to clear |
+| `↓` / `→` and `↑` / `←` (result) | Move the highlight to the next / previous speaker |
 | `Tab` | Move between names and buttons |
 
 When a name or button has focus, `Space`/`Enter` does what that button says (for a name: mark absent).

@@ -286,3 +286,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 @media (hover:hover) and (pointer:fine){.bar .btn--secondary:hover{background:color-mix(in srgb, var(--paper) 10%, var(--ink));border-color:var(--paper)}}
 .bar .btn[disabled]{background:color-mix(in srgb, var(--paper) 14%, var(--ink));color:color-mix(in srgb, var(--paper) 60%, var(--ink))}
 .bar :focus-visible{outline-color:var(--paper)}
+
+/* Who is speaking (moderator clicks a name in the result): the row fills with its team colour.
+   The team colour is deepened a step (--speak) so paper-coloured type on it stays >= 4.5:1 for every team. */
+.board--result .member{cursor:pointer;transition:background-color 180ms var(--ease),color 180ms var(--ease),box-shadow 180ms var(--ease)}
+@media (hover:hover) and (pointer:fine){.board--result .member:not(.is-speaking):hover{background:color-mix(in srgb, var(--team) 8%, transparent)}}
+.board--result .member.is-speaking{--speak:color-mix(in oklab, var(--team) 74%, #000);background:var(--speak);color:var(--paper);box-shadow:none;border-top-color:var(--speak)}
+.board--result .member.is-speaking .mno{color:var(--paper)}
+.board--result .member.is-speaking + .member{border-top-color:color-mix(in oklab, var(--team) 74%, #000)}

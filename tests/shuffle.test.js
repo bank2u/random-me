@@ -112,10 +112,17 @@ test('validateConfig: missing config / missing or empty teams', () => {
   assert.equal(r.ok, false); assert.match(r.errors[0], /No teams yet/);
 });
 
-test('validateConfig: empty and duplicate team names', () => {
+test('validateConfig: empty team name allowed (shown as date), non-text name and duplicates rejected', () => {
   let c = good(); c.teams[1].name = '  ';
   let r = validateConfig(c);
-  assert.equal(r.ok, false); assert.match(r.errors.join('\n'), /Team 2 has no name/);
+  assert.equal(r.ok, true, r.errors.join('\n'));
+  c = good(); delete c.teams[1].name;
+  assert.equal(validateConfig(c).ok, true);
+  c = good(); c.teams[0].name = ''; c.teams[1].name = '';
+  assert.equal(validateConfig(c).ok, true, 'two unnamed teams are not duplicates');
+  c = good(); c.teams[1].name = 42;
+  r = validateConfig(c);
+  assert.equal(r.ok, false); assert.match(r.errors.join('\n'), /Team 2: `name` must be text/);
   c = good(); c.teams[1].name = 'A';
   r = validateConfig(c);
   assert.match(r.errors.join('\n'), /Two teams are called “A” \(teams 1 and 2\)/);

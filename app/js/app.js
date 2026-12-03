@@ -12,11 +12,13 @@
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
   var withCode = function (s) { return esc(s).replace(/`([^`]*)`/g, '<code>$1</code>'); };
   var pad = function (n) { return String(n).padStart(2, '0'); };
+  var MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var today = function () { var d = new Date(); return pad(d.getDate()) + '-' + MON[d.getMonth()] + '-' + d.getFullYear(); };  /* dd-MMM-yyyy, local */
   var nKey = function (n) { return n >= 5 ? 'many' : String(n); };
   var colsFor = function (n) { return n <= 4 ? n : (n <= 6 ? 3 : 4); };
   function mcolsFor(n, m, prep) {
     if (prep) return m > 10 ? 2 : 1;
-    if (n === 1) return m <= 6 ? 1 : m <= 16 ? 2 : 3;   /* 1 team: two big sub-columns up to 16 (8 rows) */
+    if (n === 1) return m <= 6 ? 1 : m <= 14 ? 2 : 3;   /* 1 team: sizes are then fitted to the screen (fitOne) */
     if (n === 2) return m <= 8 ? 1 : 2;
     if (n === 3) return m <= 9 ? 1 : 2;
     return m <= 8 ? 1 : 2;
@@ -52,7 +54,7 @@
   var teams = validation.ok ? cfg.teams.map(function (t) {
     var lead = typeof t.lead === 'string' ? t.lead.trim() : '';
     var members = t.members.map(function (m) { return m.trim(); });
-    return { name: t.name.trim(), lead: lead, members: RM.roster({ members: members, lead: lead }), color: t.color };
+    return { name: (typeof t.name === 'string' && t.name.trim()) || today(), lead: lead, members: RM.roster({ members: members, lead: lead }), color: t.color };
   }) : [];
   var teamVar = function (i) {
     var c = teams[i] && typeof teams[i].color === 'string' ? Theme.teamColor(teams[i].color, paperHex) : null;
@@ -146,10 +148,70 @@
     }).join('');
     var people = drawn.reduce(function (a, d) { return a + d.members.length; }, 0);
     appEl.innerHTML = shell('<p class="head__meta">Drawn at ' + drawnAt + '</p>',
-      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 16 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
+      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 14 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
       tally(n, people, c.absent, '') + '<div class="bar__actions">' +
       '<button type="button" class="btn btn--secondary" data-act="edit">' + icon('arrow-left') + 'Edit list<span class="kbd">Esc</span></button>' +
       '<button type="button" class="btn btn--primary" data-act="shuffle">' + icon('refresh-cw') + '<span class="lbl">Shuffle again</span><span class="kbd">Space</span></button></div>');
+  }
+
+  /* ---------- 1 team: fit the names to the screen ----------
+     Grow the member type until the board would no longer fit above the bar, so a single team
+     always uses the whole screen (laptop/projector). Phones keep their scrolling layout. */
+  function fitOne() {
+    var board = appEl.querySelector('.board--result[data-n="1"]');
+    if (!board) return;
+    var col = board.querySelector('.col'), list = board.querySelector('.members');
+    var m = list.children.length, base = mcolsFor(1, m);
+    col.style.removeProperty('--t-member'); col.style.removeProperty('--t-mno'); list.style.setProperty('--mcols', base);
+    if (window.innerWidth <= 640) return;
+    var root = document.documentElement;
+    var set = function (px) {
+      col.style.setProperty('--t-member', px + 'px');
+      col.style.setProperty('--t-mno', Math.round(px * 0.86) + 'px');
+    };
+    /* fits = no page scroll, and at most one name (or 10%) breaks onto a second line */
+    var fits = function (px) {
+      set(px);
+      if (root.scrollHeight > window.innerHeight) return false;
+      var wrapped = 0;
+      [].forEach.call(list.querySelectorAll('.mname'), function (n) { if (n.offsetHeight > px * 1.3 * 1.5) wrapped++; });
+      return wrapped <= Math.max(1, Math.floor(m * 0.1));
+    };
+    var search = function () {
+      var lo = 18, hi = 60;
+      if (!fits(lo)) return lo;
+      while (hi - lo > 1) { var mid = (lo + hi) >> 1; if (fits(mid)) lo = mid; else hi = mid; }
+      return lo;
+    };
+    /* try one fewer / one more sub-column and keep whichever lets the names be biggest */
+    var opts = [base - 1, base, base + 1].filter(function (c) { return c >= 1 && c <= 3 && Math.ceil(m / c) >= 3 || c === base; });
+    var best = { c: base, px: 0 };
+    opts.forEach(function (c) { list.style.setProperty('--mcols', c); var px = search(); if (px > best.px) best = { c: c, px: px }; });
+    list.style.setProperty('--mcols', best.c);
+    set(best.px);
+  }
+  var fitTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(function () { if (mode === 'result') fitOne(); }, 80); });
+
+  /* ---------- who is speaking (moderator) ----------
+     Click a name in the result to light it up in its team colour; click again to clear.
+     Arrow keys move the light to the next / previous speaker in the drawn order. */
+  function setSpeaking(row) {
+    var cur = appEl.querySelector('.member.is-speaking');
+    if (cur) { cur.classList.remove('is-speaking'); cur.removeAttribute('aria-current'); }
+    if (row && row !== cur) {
+      row.classList.add('is-speaking'); row.setAttribute('aria-current', 'true');
+      liveEl.textContent = row.querySelector('.mname .txt').textContent + ' is speaking.';
+    }
+  }
+  function stepSpeaking(dir) {
+    var rows = [].slice.call(appEl.querySelectorAll('.member'));
+    if (!rows.length) return;
+    var i = rows.indexOf(appEl.querySelector('.member.is-speaking'));
+    var next = i < 0 ? (dir > 0 ? 0 : rows.length - 1) : i + dir;
+    if (next < 0 || next >= rows.length) return;
+    setSpeaking(rows[next]);
+    if (rows[next].scrollIntoView) rows[next].scrollIntoView({ block: 'nearest' });
   }
 
   /* ---------- split-flap ---------- */
@@ -213,6 +275,8 @@
     drawn = res; drawnAt = pad(d.getHours()) + ':' + pad(d.getMinutes());
     mode = 'result';
     renderResult();
+    fitOne();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (mode === 'result') fitOne(); });
     play(appEl.querySelector('.board'));
   }
   function toPrepare() {
@@ -228,6 +292,8 @@
       if (absent.has(key)) absent.delete(key); else absent.add(key);
       renderPrepare(key); return;
     }
+    var row = e.target.closest('.member');
+    if (row && mode === 'result' && !spinning) { setSpeaking(row); return; }
     var b = e.target.closest('[data-act]');
     if (!b || b.disabled) return;
     if (b.getAttribute('data-act') === 'shuffle') shuffleNow(); else toPrepare();
@@ -235,6 +301,10 @@
 
   document.addEventListener('keydown', function (e) {
     if (!validation.ok || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (mode === 'result' && !spinning && /^Arrow(Down|Right|Up|Left)$/.test(e.key) &&
+        !(e.target.closest && e.target.closest('input, select, textarea'))) {
+      e.preventDefault(); stepSpeaking(/Down|Right/.test(e.key) ? 1 : -1); return;
+    }
     if (e.key === 'Escape') {
       if (mode === 'result') { e.preventDefault(); toPrepare(); }
     } else if (e.key === ' ' || e.key === 'Enter') {
