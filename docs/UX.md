@@ -501,8 +501,8 @@ Non-blocking notices (one line each, muted 15px with `triangle-alert`, above the
 | Problem | Notice |
 |---|---|
 | `theme.primary` missing/invalid | theme.primary “{value}” isn’t a colour — using the default. Use #RRGGBB or #RGB. |
-| `theme.background` invalid or too dark | theme.background is missing, invalid or too dark for a light theme — using the default. |
-| `theme.secondary` invalid or too light | theme.secondary is missing, invalid or too light to read — using the default. |
+| `theme.background` not a colour | theme.background “…” isn’t a colour — using the default. Use #RRGGBB or #RGB. (A valid but dark colour is silently lightened to a pale tint of the same hue.) |
+| `theme.secondary` not a colour | theme.secondary “…” isn’t a colour — using the default. Use #RRGGBB or #RGB. (A valid but light colour is silently deepened, same hue, to ≥10:1 on the background.) |
 | team `color` invalid | Team “{name}” has an invalid colour — using an automatic one. |
 
 ### 9.5 Screen reader / live region

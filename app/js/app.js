@@ -41,9 +41,9 @@
     tr.warn.forEach(function (c) {
       if (have[c]) return;
       notices.push({ code: c, message: c === 'background'
-        ? 'theme.background is missing, invalid or too dark for a light theme — using the default.'
+        ? 'theme.background “' + String(cfg.theme.background) + '” isn’t a colour — using the default. Use #RRGGBB or #RGB.'
         : c === 'secondary'
-        ? 'theme.secondary is missing, invalid or too light to read — using the default.'
+        ? 'theme.secondary “' + String(cfg.theme.secondary) + '” isn’t a colour — using the default. Use #RRGGBB or #RGB.'
         : 'theme.primary “' + (cfg && cfg.theme && cfg.theme.primary !== undefined ? cfg.theme.primary : '') + '” isn’t a colour — using the default. Use #RRGGBB or #RGB.' });
     });
   } catch (e) { /* CSS defaults remain */ }

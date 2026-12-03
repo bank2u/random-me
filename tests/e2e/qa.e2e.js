@@ -127,7 +127,7 @@ const shotName = (n) => path.join(QA, n + '.png');
       await p.context().close();
     }
     // bad theme
-    for (const [k, th] of [['primary-garbage', { primary: 'red' }], ['primary-missing', {}], ['bg-dark', { primary: '#E4002B', background: '#000000' }], ['secondary-light', { primary: '#E4002B', secondary: '#eeeeee' }], ['all-bad', { primary: 12, secondary: 'x', background: 'y' }], ['theme-string', 'blue']]) {
+    for (const [k, th] of [['primary-garbage', { primary: 'red' }], ['primary-missing', {}], ['bg-garbage', { primary: '#E4002B', background: 'black' }], ['secondary-garbage', { primary: '#E4002B', secondary: 'grey' }], ['all-bad', { primary: 12, secondary: 'x', background: 'y' }], ['theme-string', 'blue']]) {
       const p = await open(browser, variant('theme-' + k, cfgSrc({ title: 'T', theme: th, teams: [{ name: 'A', members: ['a', 'b'] }] })));
       const warn = await p.$$eval('.notice', (e) => e.map((x) => x.innerText));
       const usable = !!(await p.$('.who'));

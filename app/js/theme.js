@@ -50,11 +50,19 @@
   function hdist(a, b) { var d = Math.abs(a - b) % 360; return Math.min(d, 360 - d); }
 
   /* Darken a colour in OKLCH (same hue/chroma) until it reaches `min`:1 on `paper`. */
-  function darkenTo(rgb, paper, min) {
+  function darkenTo(rgb, paper, min, floor) {
     if (contrastRgb(rgb, paper) >= min) return rgb;
-    var o = toOk(rgb), l = o[0], acc = rgb;
-    do { l -= 0.01; acc = okColor(l, o[1], o[2]); } while (contrastRgb(acc, paper) < min && l > 0.2);
+    var o = toOk(rgb), l = o[0], acc = rgb, f = floor === undefined ? 0.2 : floor;
+    do { l -= 0.01; acc = okColor(l, o[1], o[2]); } while (contrastRgb(acc, paper) < min && l > f);
     return acc;
+  }
+  /* Lighten a colour in OKLCH (same hue; chroma shrinks to stay in gamut) until its luminance reaches `minLum`:
+     a dark CI background becomes a pale tint of itself, keeping the light theme. */
+  function lightenTo(rgb, minLum) {
+    if (lum(rgb) >= minLum) return rgb;
+    var o = toOk(rgb), l = o[0], c = Math.min(o[1], 0.03), out = rgb;
+    do { l += 0.005; out = okColor(l, c, o[2]); } while (lum(out) < minLum && l < 1);
+    return out;
   }
 
   function build(input) {
@@ -65,15 +73,19 @@
     var primary = hex(inp.primary);
     if (!primary) { if (hasTheme) warn.push('primary'); primary = hex(DEF.primary); }
 
-    var paper = hex(DEF.background);
+    /* A valid CI colour is never thrown away: it is adapted (same hue) until it works.
+       Only an unreadable value (not #RGB / #RRGGBB) falls back to the default with a notice. */
+    var paper = hex(DEF.background), adjusted = [];
     if (inp.background !== undefined) {
       var p = hex(inp.background);
-      if (!p || lum(p) < 0.80) warn.push('background'); else paper = p;
+      if (!p) warn.push('background');
+      else { paper = lightenTo(p, 0.80); if (toHex(paper) !== toHex(p)) adjusted.push('background'); }
     }
     var ink = hex(DEF.secondary);
     if (inp.secondary !== undefined) {
       var k0 = hex(inp.secondary);
-      if (!k0 || contrastRgb(k0, paper) < 10) warn.push('secondary'); else ink = k0;
+      if (!k0) warn.push('secondary');
+      else { ink = darkenTo(k0, paper, 10, 0); if (toHex(ink) !== toHex(k0)) adjusted.push('secondary'); }
     }
 
     /* accent-text: only for >=64px numerals + focus ring → 3:1 is enough. */
@@ -93,7 +105,7 @@
       '--on-primary': toHex(onPrimary), '--muted': toHex(muted)
     };
     teams.forEach(function (c, i) { vars['--team-' + (i + 1)] = c; });
-    return { mode: mode, vars: vars, warn: warn };
+    return { mode: mode, vars: vars, warn: warn, adjusted: adjusted };
   }
 
   function teamColors(primary, paper) {

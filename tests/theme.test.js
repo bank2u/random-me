@@ -41,16 +41,29 @@ test('accent guardrails: strong CI stays, mid CI darkened to 3:1, light CI uses 
   assert.equal(yellow.vars['--primary'], '#FFD100');
 });
 
-test('paper guard: dark background rejected (light theme only)', () => {
+test('paper guard: dark background is lightened to a pale tint of itself, no warning', () => {
   const r = Theme.build({ primary: '#E4002B', background: '#222222' });
-  assert.deepEqual(r.warn, ['background']);
-  assert.equal(r.vars['--paper'], '#F4F1EA');
+  assert.deepEqual(r.warn, []); assert.deepEqual(r.adjusted, ['background']);
+  assert.ok(Theme.luminance(Theme.parseHex(r.vars['--paper'])) >= 0.8);
+  const navy = Theme.build({ primary: '#E4002B', background: '#0B3D91' });
+  assert.ok(Theme.luminance(Theme.parseHex(navy.vars['--paper'])) >= 0.8);
+  const bad = Theme.build({ primary: '#E4002B', background: 'navy' });
+  assert.deepEqual(bad.warn, ['background']); assert.equal(bad.vars['--paper'], '#F4F1EA');
   const ok = Theme.build({ primary: '#E4002B', background: '#FAF7F2' });
   assert.deepEqual(ok.warn, []); assert.equal(ok.vars['--paper'], '#FAF7F2');
 });
 
-test('ink guard: low-contrast secondary rejected, strong one accepted', () => {
-  const bad = Theme.build({ primary: '#E4002B', secondary: '#999999' });
+test('ink guard: CI secondary keeps its hue and is deepened until readable; invalid falls back', () => {
+  const purple = Theme.build({ primary: '#FEAC00', secondary: '#4F2A81' });
+  assert.deepEqual(purple.warn, []); assert.deepEqual(purple.adjusted, ['secondary']);
+  assert.ok(Theme.contrast(purple.vars['--ink'], purple.vars['--paper']) >= 10);
+  const hue = (h) => { const [r, g, b] = Theme.parseHex(h); return b > r && b > g; };
+  assert.ok(hue(purple.vars['--ink']), 'still purple: ' + purple.vars['--ink']);
+  const grey = Theme.build({ primary: '#E4002B', secondary: '#999999' });
+  assert.deepEqual(grey.warn, []); assert.ok(Theme.contrast(grey.vars['--ink'], grey.vars['--paper']) >= 10);
+  const light = Theme.build({ primary: '#E4002B', secondary: '#eeeeee' });
+  assert.ok(Theme.contrast(light.vars['--ink'], light.vars['--paper']) >= 10);
+  const bad = Theme.build({ primary: '#E4002B', secondary: 'purple' });
   assert.deepEqual(bad.warn, ['secondary']); assert.equal(bad.vars['--ink'], '#15171A');
   const good = Theme.build({ primary: '#E4002B', secondary: '#1A1A1A' });
   assert.deepEqual(good.warn, []); assert.equal(good.vars['--ink'], '#1A1A1A');
