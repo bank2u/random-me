@@ -48,6 +48,13 @@
         ? 'theme.secondary “' + String(cfg.theme.secondary) + '” isn’t a colour — using the default. Use #RRGGBB or #RGB.'
         : 'theme.primary “' + (cfg && cfg.theme && cfg.theme.primary !== undefined ? cfg.theme.primary : '') + '” isn’t a colour — using the default. Use #RRGGBB or #RGB.' });
     });
+    /* favicon: the shuffle mark on a split-flap tile in the CI colour (falls back to favicon.svg) */
+    var fav = document.getElementById('favicon');
+    if (fav) {
+      var svg = document.getElementById('favicon-src');
+      fav.href = 'data:image/svg+xml,' + encodeURIComponent(svg.textContent
+        .replace('#D6401A', tr.vars['--primary']).replace('#FFFFFF', tr.vars['--on-primary']));
+    }
   } catch (e) { /* CSS defaults remain */ }
   document.title = title;
 
