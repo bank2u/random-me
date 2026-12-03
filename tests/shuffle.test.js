@@ -161,3 +161,63 @@ test('the shipped app/config.js is valid', () => {
   delete global.window;
   assert.deepEqual(r.errors, []); assert.deepEqual(r.warnings, []);
 });
+
+// ---- team lead ----
+const withLead = () => [
+  { name: 'A', lead: 'a1', members: ['a1', 'a2', 'a3', 'a4'] },
+  { name: 'B', lead: 'bossB', members: ['b1', 'b2'] },
+  { name: 'C', members: ['c1', 'c2'] },
+];
+
+test('lead always speaks last over many runs (lead in members, lead not in members)', () => {
+  const rng = seeded(21);
+  for (let i = 0; i < 300; i++) {
+    const out = drawOrder(withLead(), new Set(), rng);
+    const A = out.find(o => o.name === 'A'), B = out.find(o => o.name === 'B');
+    assert.equal(A.members[A.members.length - 1], 'a1');
+    assert.equal(A.lead, 'a1');
+    assert.equal(B.members[B.members.length - 1], 'bossB');
+    assert.equal(B.members.length, 3);
+  }
+});
+
+test('lead listed in members is not duplicated; non-lead members all kept once', () => {
+  const A = drawOrder(withLead(), null, seeded(4)).find(o => o.name === 'A');
+  assert.deepEqual(A.members.slice().sort(), ['a1', 'a2', 'a3', 'a4']);
+});
+
+test('no lead: everyone shuffled as before', () => {
+  const C = drawOrder(withLead(), null, seeded(4)).find(o => o.name === 'C');
+  assert.equal(C.lead, '');
+  assert.deepEqual(C.members.slice().sort(), ['c1', 'c2']);
+});
+
+test('absent lead: team has no lead that round', () => {
+  const rng = seeded(8), seenLast = new Set();
+  for (let i = 0; i < 100; i++) {
+    const B = drawOrder(withLead(), new Set([absentKey(1, 'bossB')]), rng).find(o => o.name === 'B');
+    assert.deepEqual(B.members.slice().sort(), ['b1', 'b2']);
+    assert.equal(B.lead, '');
+    seenLast.add(B.members[1]);
+  }
+  assert.equal(seenLast.size, 2);
+});
+
+test('team with only the lead still counts; absent lead drops the team', () => {
+  const t = [{ name: 'Solo', lead: 'boss', members: [] }, { name: 'X', members: ['x'] }];
+  const out = drawOrder(t, null, seeded(1));
+  assert.deepEqual(out.find(o => o.name === 'Solo').members, ['boss']);
+  assert.deepEqual(drawOrder(t, new Set([absentKey(0, 'boss')]), seeded(1)).map(o => o.name), ['X']);
+});
+
+test('validateConfig: lead rules', () => {
+  const c = () => ({ teams: [{ name: 'A', lead: 'x', members: ['x', 'y'] }, { name: 'B', lead: 'z', members: [] }] });
+  assert.equal(validateConfig(c()).ok, true, 'lead in members, and lead-only team, are fine');
+  let k = c(); k.teams[0].lead = '  ';
+  let r = validateConfig(k);
+  assert.equal(r.ok, false); assert.match(r.errors[0], /Team “A”: `lead` is empty/);
+  k = c(); k.teams[0].lead = 5;
+  assert.match(validateConfig(k).errors.join(), /`lead` is empty/);
+  k = c(); delete k.teams[1].lead;
+  assert.match(validateConfig(k).errors.join(), /Team “B” has no members/);
+});

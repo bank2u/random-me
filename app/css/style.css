@@ -251,6 +251,13 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
   .board--result[data-n="1"]{--t-rank:clamp(96px,10vw,140px)}
 }
 @media (max-width:860px){ .board--result[data-n="1"] .col,.board--result[data-n="1"][data-dense] .col{grid-template-columns:1fr} }
-@media (max-width:1100px){ .board{--wide:2fr} .col{padding-inline:16px} }
+@media (max-width:1100px){ .board{--wide:1.9fr} .col{padding-inline:12px} .members{column-gap:12px} .member{gap:6px} .mno{width:1.05em} }
 @media (min-width:1101px){ .board{--wide:1.9fr} }   /* tablets: wider two-sub-column teams so "Marta Kowalska" stays on one line */
 .board[style*="--cols:1"] .col{padding-left:0;padding-right:0}
+
+/* Team lead (always speaks last): a calm tint of the team's line colour + a thin tick. No badge, no text. */
+.who.is-lead,.member.is-lead{background:color-mix(in srgb, var(--team) 11%, transparent);box-shadow:inset 3px 0 0 var(--team)}
+.member{padding-left:8px}   /* room for the lead tick; every row is indented alike so numbers stay aligned */
+.who{padding-left:8px}
+.who.is-lead[aria-pressed="true"]{background:transparent;box-shadow:inset 3px 0 0 color-mix(in srgb, var(--team) 40%, transparent)}
+@media (hover:hover) and (pointer:fine){.who.is-lead:hover{background:color-mix(in srgb, var(--team) 17%, transparent)}}

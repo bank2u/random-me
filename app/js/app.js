@@ -50,7 +50,9 @@
   document.title = title;
 
   var teams = validation.ok ? cfg.teams.map(function (t) {
-    return { name: t.name.trim(), members: t.members.map(function (m) { return m.trim(); }), color: t.color };
+    var lead = typeof t.lead === 'string' ? t.lead.trim() : '';
+    var members = t.members.map(function (m) { return m.trim(); });
+    return { name: t.name.trim(), lead: lead, members: RM.roster({ members: members, lead: lead }), color: t.color };
   }) : [];
   var teamVar = function (i) {
     var c = teams[i] && typeof teams[i].color === 'string' ? Theme.teamColor(teams[i].color, paperHex) : null;
@@ -114,7 +116,7 @@
         '<div class="roster" role="group" aria-label="' + esc(t.name) + ' members" style="--mcols:' + mc + ';--mrows:' + Math.ceil(t.members.length / mc) + '">' +
         t.members.map(function (m) {
           var a = absent.has(RM.absentKey(i, m));
-          return '<button type="button" class="who" aria-pressed="' + a + '" data-key="' + esc(RM.absentKey(i, m)) + '"><span class="who__box"></span><span class="who__name">' + esc(m) +
+          return '<button type="button" class="who' + (m === t.lead ? ' is-lead' : '') + '" aria-pressed="' + a + '" data-key="' + esc(RM.absentKey(i, m)) + '"><span class="who__box"></span><span class="who__name">' + esc(m) +
             (a ? '<span class="sr-only"> (absent)</span>' : '') + '</span>' + icon('user-round-x') + '</button>';
         }).join('') + '</div></section>';
     }).join('');
@@ -139,7 +141,7 @@
         '</span></span><h3 class="col__name flap"><span class="txt">' + esc(d.name) + '</span></h3></div>' +
         '<ol class="members" style="--mcols:' + mc + ';--mrows:' + Math.ceil(m / mc) + '">' +
         d.members.map(function (p, j) {
-          return '<li class="member"><span class="mno">' + pad(j + 1) + '</span><span class="mname flap"><span class="txt">' + esc(p) + '</span></span></li>';
+          return '<li class="member' + (d.lead && p === d.lead ? ' is-lead' : '') + '"><span class="mno">' + pad(j + 1) + '</span><span class="mname flap"><span class="txt">' + esc(p) + '</span></span></li>';
         }).join('') + '</ol></li>';
     }).join('');
     var people = drawn.reduce(function (a, d) { return a + d.members.length; }, 0);

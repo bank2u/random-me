@@ -36,11 +36,17 @@ window.APP_CONFIG = {
   /* Teams, in any order (they are shuffled anyway). Each team has:
        name     the team name
        members  the list of people
+       lead     optional. The team lead: always speaks LAST in their team,
+                however the rest are shuffled. They get a subtle tint on their
+                row. The lead may be listed in `members` or not (it is the
+                same person either way). Delete the line for no lead. If the
+                lead is marked absent, the team just has no lead that round.
        color    optional "#RRGGBB" for the team's little colour bar; if left
                 out, a colour is picked automatically. */
   teams: [
     {
       name: "Frontend",
+      lead: "สมชาย",
       members: [
         "สมชาย", "Emily Carter", "อนันต์", "ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล",
         "Priya Raman", "ธีรเดช", "กมลวรรณ", "Lucas Moreau", "อรอุมา",
@@ -49,6 +55,7 @@ window.APP_CONFIG = {
     },
     {
       name: "Backend",
+      lead: "Daniel Okafor",
       members: [
         "ปิยะ", "วรรณา", "Daniel Okafor", "สุนิสา",
         "ธนากร", "Marta Kowalska", "นภัสสร", "วิชัย",
@@ -56,6 +63,7 @@ window.APP_CONFIG = {
     },
     {
       name: "Design & Research",
+      lead: "Sofia Lindqvist",
       members: ["มาลี", "Sofia Lindqvist", "ศุภชัย", "รัตนา", "Arjun Mehta", "สุดารัตน์"],
     },
   ],

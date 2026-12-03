@@ -413,6 +413,45 @@ const shotName = (n) => path.join(QA, n + '.png');
     }
   }
 
+  // ===== 9. Team lead =====
+  {
+    const teams = [
+      { name: 'Frontend', lead: 'Lead One', members: ['Lead One', 'A1', 'A2', 'A3', 'A4'] },
+      { name: 'Backend', lead: 'Boss Two', members: ['B1', 'B2', 'B3'] },
+      { name: 'Ops', members: ['O1', 'O2'] },
+    ];
+    const url = variant('lead', cfgSrc({ title: 'T', teams, theme: { primary: '#D6401A' } }));
+    const page = await open(browser, url, { reduced: true });
+    const prep = await page.evaluate(() => [...document.querySelectorAll('.who.is-lead .who__name')].map((e) => e.textContent.trim()));
+    check('Lead: prepare highlights exactly the leads (lead outside members is added)', JSON.stringify(prep) === JSON.stringify(['Lead One', 'Boss Two']), JSON.stringify(prep));
+    check('Lead: Frontend roster has 5 rows (lead de-duplicated)', (await page.$$eval('.col', (c) => c[0].querySelectorAll('.who').length)) === 5, '');
+    check('Lead: no badge/text added to lead row', await page.evaluate(() => [...document.querySelectorAll('.who.is-lead')].every((e) => ['Lead One', 'Boss Two'].includes(e.textContent.trim()))), '');
+    let allLast = true, detail = '';
+    for (let i = 0; i < 8; i++) {
+      await page.mouse.click(2, 2); await page.keyboard.press('Space'); await page.waitForSelector('.board--result');
+      const r = await page.evaluate(() => [...document.querySelectorAll('.board--result > .col')].map((c) => ({ t: c.querySelector('.col__name').textContent.trim(), m: [...c.querySelectorAll('.member')].map((x) => ({ n: x.querySelector('.mname').textContent.trim(), l: x.classList.contains('is-lead') })) })));
+      for (const [t, lead] of [['Frontend', 'Lead One'], ['Backend', 'Boss Two']]) {
+        const c = r.find((x) => x.t === t); const last = c.m[c.m.length - 1];
+        if (last.n !== lead || !last.l || c.m.filter((x) => x.l).length !== 1) { allLast = false; detail = JSON.stringify(c); }
+      }
+      await page.keyboard.press('Escape');
+    }
+    check('Lead: always last and the only highlighted row in result (8 draws)', allLast, detail);
+    await page.screenshot({ path: shotName('lead-prepare') });
+    // mark Boss Two absent -> no lead highlight in Backend result
+    await page.click('.who.is-lead:has-text("Boss Two")');
+    await page.keyboard.press('Escape'); await page.mouse.click(2, 2); await page.keyboard.press('Space'); await page.waitForSelector('.board--result');
+    const bk = await page.evaluate(() => { const c = [...document.querySelectorAll('.board--result > .col')].find((x) => x.querySelector('.col__name').textContent.trim() === 'Backend'); return { n: c.querySelectorAll('.member').length, l: c.querySelectorAll('.is-lead').length, txt: c.textContent.includes('Boss Two') }; });
+    check('Lead: absent lead is not drawn and nothing highlighted', bk.n === 3 && bk.l === 0 && !bk.txt, JSON.stringify(bk));
+    await page.screenshot({ path: shotName('lead-result') });
+    check('No console errors (lead)', !page.errors.length, page.errors.join('|'));
+    await page.context().close();
+    // invalid lead -> error screen
+    const bad = await open(browser, variant('lead-bad', cfgSrc({ title: 'T', teams: [{ name: 'A', lead: '', members: ['x'] }] })));
+    check('Lead: empty lead shows config error', /`?lead`? is empty|lead is empty/.test(await bodyText(bad)) && !!(await bad.$('.error')), '');
+    await bad.context().close();
+  }
+
   await browser.close();
   check('No non-file network request attempted during entire run', netViolations.length === 0, netViolations.join(','));
   const fails = results.filter((r) => !r.ok);

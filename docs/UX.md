@@ -424,6 +424,20 @@ move still happen.
 
 ---
 
+### 8a. Team lead
+
+Optional `lead` per team (R15). The lead always speaks last in their team; the rest are shuffled. The lead is one person
+whether or not they are also listed in `members` (de-duplicated; if not listed, they are added to the end of the
+prepare roster). They are a normal toggleable row: marked absent, the team just has no lead that round; a team that
+contains only its lead still counts.
+
+Visual: no badge, label or text. The lead's row (prepare roster row and result member row) gets `.is-lead`: a soft
+tint of the team's line colour (`color-mix(in srgb, var(--team) 11%, transparent)`) plus a 3px inset tick in the team
+colour at the row's left edge (hover 17%; absent: no tint, faded tick). Names stay ink, so contrast is unchanged in every CI theme.
+Config error: "Team “{name}”: `lead` is empty. Use a name, or delete the line."
+
+---
+
 ## 9. Copy (English UI)
 
 Voice: short, plain, sentence case, no exclamation marks. Numbers in the tally and counts are set in the display

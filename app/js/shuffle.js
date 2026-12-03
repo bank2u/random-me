@@ -29,19 +29,37 @@
     return false;
   }
 
+  function leadOf(team) {
+    return team && typeof team.lead === 'string' && team.lead.trim() ? team.lead.trim() : '';
+  }
+
+  /* Everyone on a team as one list: members, plus the lead if the lead is not already listed.
+     (The lead is one person whether or not they appear in `members`.) */
+  function roster(team) {
+    var list = ((team && team.members) || []).slice(), lead = leadOf(team);
+    if (lead && list.indexOf(lead) === -1) list.push(lead);
+    return list;
+  }
+
   /* Two-level draw. Drops absent members and teams left with nobody, shuffles team order,
-     then member order inside each team.
-     Returns [{ name, members: [...], index }] where index = position of the team in the config
-     (used to keep a team's line colour stable). */
+     then member order inside each team. A team lead (team.lead) always goes LAST in their
+     team; if the lead is absent the team simply has no lead this round.
+     Returns [{ name, members: [...], index, lead }] where index = position of the team in the config
+     (used to keep a team's line colour stable) and lead = the lead's name when they are in the draw, else ''. */
   function drawOrder(teams, absent, rng) {
     rng = rng || Math.random;
     var live = [];
     (teams || []).forEach(function (t, i) {
-      var present = (t.members || []).filter(function (m) { return !isAbsent(absent, i, m); });
-      if (present.length) live.push({ name: t.name, members: present, index: i });
+      var lead = leadOf(t);
+      var present = roster(t).filter(function (m) { return !isAbsent(absent, i, m); });
+      var leadHere = lead && present.indexOf(lead) !== -1;
+      if (present.length) live.push({ name: t.name, members: present, index: i, lead: leadHere ? lead : '' });
     });
     return shuffle(live, rng).map(function (t) {
-      return { name: t.name, members: shuffle(t.members, rng), index: t.index };
+      var others = t.lead ? t.members.filter(function (m) { return m !== t.lead; }) : t.members;
+      var ordered = shuffle(others, rng);
+      if (t.lead) ordered.push(t.lead);
+      return { name: t.name, members: ordered, index: t.index, lead: t.lead };
     });
   }
 
@@ -71,9 +89,14 @@
           seen[name] = n;
         }
         var label = name ? '“' + name + '”' : String(n);
+        var hasLead = false;
+        if (t && t.lead !== undefined && t.lead !== null) {
+          if (!str(t.lead)) errors.push('Team ' + label + ': `lead` is empty. Use a name, or delete the line.');
+          else hasLead = true;
+        }
         if (!t || !Array.isArray(t.members)) {
           errors.push('Team ' + label + ': `members` must be a list, e.g. `["Somchai", "Emily"]`.');
-        } else if (t.members.length === 0) {
+        } else if (t.members.length === 0 && !hasLead) {
           errors.push('Team ' + label + ' has no members.');
         } else {
           var ms = {};
@@ -106,7 +129,7 @@
     return { ok: errors.length === 0, errors: errors, warnings: warnings };
   }
 
-  var api = { shuffle: shuffle, drawOrder: drawOrder, validateConfig: validateConfig, absentKey: absentKey };
+  var api = { shuffle: shuffle, drawOrder: drawOrder, validateConfig: validateConfig, absentKey: absentKey, roster: roster };
   root.RandomMe = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
