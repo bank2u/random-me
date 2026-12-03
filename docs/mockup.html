@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="th">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -314,15 +314,15 @@ const themeResult = Theme.apply(CI[ciKey] || CI.vermilion);
 /* =====================================================================
    MOCKUP DATA + reference renderer (markup = what app.js should output)
    ===================================================================== */
-const TITLE='ลำดับการรายงานประจำสัปดาห์', SUB='Weekly Sync';
+const TITLE='Weekly report order', SUB='Product team sync';
 const T30=[
-  {name:'Frontend',members:['สมชาย','สมหญิง','อนันต์','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','ธีรเดช','กมลวรรณ','ชยพล','อรอุมา','วีระยุทธ','ปวีณา','ภาณุพงศ์','ศิริพร','เอกชัย','จิราพร']},
-  {name:'Backend',members:['ปิยะ','วรรณา','กิตติพงษ์','สุนิสา','ธนากร','ประเสริฐ','นภัสสร','วิชัย']},
-  {name:'Design & Research',members:['มาลี','ธนพร','ศุภชัย','รัตนา','อภิชาติ','สุดารัตน์','ปรีชา']},
+  {name:'Frontend',members:['สมชาย','Emily Carter','อนันต์','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','Priya Raman','ธีรเดช','กมลวรรณ','Lucas Moreau','อรอุมา','วีระยุทธ','Hana Sato','ภาณุพงศ์','ศิริพร','Tom Nguyen','จิราพร']},
+  {name:'Backend',members:['ปิยะ','วรรณา','Daniel Okafor','สุนิสา','ธนากร','Marta Kowalska','นภัสสร','วิชัย']},
+  {name:'Design & Research',members:['มาลี','Sofia Lindqvist','ศุภชัย','รัตนา','Arjun Mehta','สุดารัตน์','ปรีชา']},
 ];
 const ABSENT=new Set(['Frontend|อนันต์','Backend|วิชัย']);
 const ORDER=[{t:1,m:[3,0,5,1,2,6,4]},{t:0,m:[9,3,0,11,6,13,1,8,4,14,10,5,12,7]},{t:2,m:[2,0,4,1,6,3,5]}];
-const ONE={name:'ทีมพัฒนาผลิตภัณฑ์',members:['สมชาย','สมหญิง','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','ธีรเดช','กมลวรรณ','ชยพล','อรอุมา','วีระยุทธ','ปวีณา','ภาณุพงศ์','ศิริพร']};
+const ONE={name:'ทีมพัฒนาผลิตภัณฑ์',members:['สมชาย','Emily Carter','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','Lucas Moreau','กมลวรรณ','ชยพล','Priya Raman','วีระยุทธ','ปวีณา','Hana Sato','ศิริพร']};
 const SIXN=['Frontend','Backend','Design','QA','Data','Mobile'], SIXM=[5,4,3,4,2,5];
 const SIX=SIXN.map((n,i)=>({name:n,members:T30[i%3].members.slice(i,i+SIXM[i])}));
 
@@ -346,22 +346,22 @@ function shell(tag,right,inner,bar){
   <header class="head wrap"><div class="head__titles"><p class="head__sub">${SUB}</p><h1 class="head__title">${TITLE}</h1></div>${right}</header>
   <main class="main wrap">${inner}</main>${bar?`<footer class="bar"><div class="wrap bar__in">${bar}</div></footer>`:''}</section>`;
 }
-const tally=(t,p,a)=>`<p class="tally" aria-live="polite"><span><span class="num">${t}</span>ทีม</span><span><span class="num">${p}</span>คน</span>${a?`<span class="tally__note">ไม่มา ${a} คน</span>`:''}</p>`;
+const tally=(t,p,a)=>`<p class="tally" aria-live="polite"><span><span class="num">${t}</span>${t===1?'team':'teams'}</span><span><span class="num">${p}</span>${p===1?'person':'people'}</span>${a?`<span class="tally__note">${a} absent</span>`:''}</p>`;
 
 function prepare(tag,teams){
   let people=0,absent=0,live=0;
   const cols=teams.map((t,i)=>{
     const here=t.members.filter(m=>!ABSENT.has(t.name+'|'+m)).length; people+=here; absent+=t.members.length-here; if(here) live++;
     const mc=mcolsFor(teams.length,t.members.length,true);
-    const count= here===0?`<span class="out-tag">ไม่มาทั้งทีม · ข้าม</span>`:`<span class="prep__count num"><b>${here}</b>/${t.members.length}</span>`;
+    const count= here===0?`<span class="out-tag">All absent · skipped</span>`:`<span class="prep__count num"><b>${here}</b>/${t.members.length}</span>`;
     return `<section class="col${here?'':' col--out'}" style="${teamVar(i)}">
       <span class="line"></span>
       <div class="prep__head"><h2 class="prep__name">${esc(t.name)}</h2>${count}</div>
       <div class="roster" style="--mcols:${mc};--mrows:${Math.ceil(t.members.length/mc)}">${t.members.map(m=>`<button class="who" aria-pressed="${ABSENT.has(t.name+'|'+m)}"><span class="who__box"></span><span class="who__name">${esc(m)}</span>${icon('user-round-x')}</button>`).join('')}</div></section>`;
   }).join('');
-  return shell(tag,`<p class="head__meta hint">${icon('mouse-pointer-click')}แตะชื่อคนที่ไม่มา เพื่อข้ามในรอบนี้</p>`,
+  return shell(tag,`<p class="head__meta hint">${icon('mouse-pointer-click')}Tap anyone who’s out to skip them this round</p>`,
     `<div class="board board--prep" data-n="${nKey(teams.length)}" style="--cols:${colsFor(teams.length)}${tplFor(teams.length,teams.map(t=>mcolsFor(teams.length,t.members.length,true)))}">${cols}</div>`,
-    tally(live,people,absent)+`<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}สุ่มลำดับ<span class="kbd">Space</span></button></div>`);
+    tally(live,people,absent)+`<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}Shuffle order<span class="kbd">Space</span></button></div>`);
 }
 function result(tag,drawn,absent,time='09:41'){
   const n=drawn.length, people=drawn.reduce((a,d)=>a+d.team.members.length,0);
@@ -369,11 +369,11 @@ function result(tag,drawn,absent,time='09:41'){
     return `<li class="col" style="${teamVar(d.ci)}">
       <div class="col__head"><span class="rank num flap"><span class="txt">${pad(i+1)}</span></span><h2 class="col__name flap"><span class="txt">${esc(d.team.name)}</span></h2></div>
       <ol class="members" style="--mcols:${mc};--mrows:${Math.ceil(m/mc)}">${d.team.members.map((p,j)=>`<li class="member"><span class="mno">${pad(j+1)}</span><span class="mname flap"><span class="txt">${esc(p)}</span></span></li>`).join('')}</ol></li>`;}).join('');
-  return shell(tag,`<p class="head__meta">สุ่มเมื่อ ${time} น.</p>`,
-    `<h2 class="sr-only">ผลการสุ่ม</h2><ol class="board board--result" data-n="${nKey(n)}" style="--cols:${colsFor(n)}${tplFor(n,drawn.map(d=>mcolsFor(n,d.team.members.length)))}">${cols}</ol>`,
+  return shell(tag,`<p class="head__meta">Drawn at ${time}</p>`,
+    `<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="${nKey(n)}" style="--cols:${colsFor(n)}${tplFor(n,drawn.map(d=>mcolsFor(n,d.team.members.length)))}">${cols}</ol>`,
     tally(n,people,absent)+`<div class="bar__actions">
-      <button class="btn btn--secondary">${icon('arrow-left')}กลับไปแก้รายชื่อ<span class="kbd">Esc</span></button>
-      <button class="btn btn--primary" data-replay>${icon('refresh-cw')}สุ่มใหม่<span class="kbd">Space</span></button></div>`);
+      <button class="btn btn--secondary">${icon('arrow-left')}Edit list<span class="kbd">Esc</span></button>
+      <button class="btn btn--primary" data-replay>${icon('refresh-cw')}Shuffle again<span class="kbd">Space</span></button></div>`);
 }
 const drawn30=ORDER.map(o=>({ci:o.t,team:{name:T30[o.t].name,members:o.m.map(k=>T30[o.t].members[k])}}));
 const drawnOne=[{ci:0,team:{name:ONE.name,members:[...ONE.members].reverse()}}];
@@ -385,9 +385,9 @@ document.getElementById('frames').innerHTML=
   result('result-1team',drawnOne,0)+
   result('result-6teams',drawnSix,0)+
   shell('config-error','',`<section class="error" role="alert">
-     <h2 class="error__head">${icon('triangle-alert')}การตั้งค่าใน config.js ยังไม่ถูกต้อง</h2>
-     <p>พบปัญหา 2 ข้อ แก้แล้วรีเฟรชหน้านี้ (กด F5)</p>
-     <ol><li>ทีมที่ 3 ยังไม่มีชื่อทีม (<code>name</code> ว่าง)</li><li>ทีม “Backend” มีชื่อ “ปิยะ” ซ้ำกัน</li></ol></section>`,'');
+     <h2 class="error__head">${icon('triangle-alert')}config.js needs a fix</h2>
+     <p>2 problems found. Fix them, save, then refresh this page (F5).</p>
+     <ol><li>Team 3 has no name (<code>name</code> is empty).</li><li>Team “Backend” lists “ปิยะ” twice.</li></ol></section>`,'');
 
 /* =====================================================================
    SPLIT-FLAP SHUFFLE — reference for UX.md §7
