@@ -246,8 +246,9 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .board--result[data-n="1"][data-dense] .members{column-gap:var(--s-5)}
 @media (max-width:1100px){
   .board--result[data-n="1"] .col,.board--result[data-n="1"][data-dense] .col{grid-template-columns:minmax(0,2.4fr) minmax(0,9.6fr);column-gap:var(--s-5)}
-  .board--result[data-n="1"]{--t-member:clamp(20px,1.4vw + 7px,30px);--t-mno:clamp(17px,1.1vw + 6px,24px)}
-  .board--result[data-n="1"] .members{column-gap:var(--s-4)}
+  .board--result[data-n="1"]{--t-member:clamp(24px,1.6vw + 18px,36px);--t-mno:clamp(21px,1.3vw + 15px,30px)}
+  .board--result[data-n="1"][data-dense]{--t-member:clamp(20px,1.4vw + 7px,30px);--t-mno:clamp(17px,1.1vw + 6px,24px)}
+  .board--result[data-n="1"] .members{column-gap:var(--s-5)}
   .board--result[data-n="1"]{--t-rank:clamp(96px,10vw,140px)}
 }
 @media (max-width:860px){ .board--result[data-n="1"] .col,.board--result[data-n="1"][data-dense] .col{grid-template-columns:1fr} }

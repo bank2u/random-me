@@ -16,7 +16,7 @@
   var colsFor = function (n) { return n <= 4 ? n : (n <= 6 ? 3 : 4); };
   function mcolsFor(n, m, prep) {
     if (prep) return m > 10 ? 2 : 1;
-    if (n === 1) return m <= 6 ? 1 : m <= 12 ? 2 : 3;
+    if (n === 1) return m <= 6 ? 1 : m <= 16 ? 2 : 3;   /* 1 team: two big sub-columns up to 16 (8 rows) */
     if (n === 2) return m <= 8 ? 1 : 2;
     if (n === 3) return m <= 9 ? 1 : 2;
     return m <= 8 ? 1 : 2;
@@ -146,7 +146,7 @@
     }).join('');
     var people = drawn.reduce(function (a, d) { return a + d.members.length; }, 0);
     appEl.innerHTML = shell('<p class="head__meta">Drawn at ' + drawnAt + '</p>',
-      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 12 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
+      noticesHtml() + '<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="' + nKey(n) + '"' + (n === 1 && drawn[0].members.length > 16 ? ' data-dense' : '') + ' style="--cols:' + colsFor(n) + tplFor(n, mcs) + '">' + cols + '</ol>',
       tally(n, people, c.absent, '') + '<div class="bar__actions">' +
       '<button type="button" class="btn btn--secondary" data-act="edit">' + icon('arrow-left') + 'Edit list<span class="kbd">Esc</span></button>' +
       '<button type="button" class="btn btn--primary" data-act="shuffle">' + icon('refresh-cw') + '<span class="lbl">Shuffle again</span><span class="kbd">Space</span></button></div>');

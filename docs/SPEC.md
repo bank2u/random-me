@@ -67,6 +67,8 @@ window.APP_CONFIG = {
 - Typical: 3 teams, ~30 people total. Must support at least 3 teams.
 - One team can have up to 15 members.
 - A single-team setup must still look good.
+- Primary device: laptop (1280–1536 px wide). Projector and phone are secondary.
+- Accepted: 1 team with 13–15 members leaves empty space below; 3 teams / 31+ people with long Latin names may scroll slightly at 1440x900.
 - Target: the 3-teams / ~30-people result fits on one 1440x900 screen (projector) without scrolling, with names still large.
 
 ## 4. Screens / behaviour
