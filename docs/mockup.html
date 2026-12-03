@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Random Me — mockup (Board concept)</title>
+<!-- MOCKUP ONLY: the real app bundles both fonts as woff2 in app/fonts (no CDN). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Big+Shoulders+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   TOKENS — defaults. theme.js overwrites the THEME block from config.
+   Everything else is derived; never hard-code a colour below this block.
+   ===================================================================== */
+:root{
+  /* ---- THEME (inputs + derived; written by theme.js at runtime) ---- */
+  --primary:#D6401A;        /* input: theme.primary (CI colour) */
+  --ink:#15171A;            /* input: theme.secondary (default) */
+  --paper:#F4F1EA;          /* input: theme.background (default) */
+  --accent-text:#B8350F;    /* primary, darkened until >= 4.5:1 on paper */
+  --on-primary:#FFFFFF;     /* black or white, whichever has more contrast on primary */
+  --muted:#6A6A69;          /* ink mixed toward paper, >= 4.6:1 */
+  --team-1:#2E5FB8; --team-2:#0F7A5C; --team-3:#8A5A00; --team-4:#B0306A;
+  --team-5:#4F6B1A; --team-6:#6A4FB0; --team-7:#0E6F86; --team-8:#9C4A2A;
+
+  /* ---- derived in CSS (color-mix: Chrome 111+, Firefox 113+, Safari 16.2+) ---- */
+  --rule:color-mix(in srgb, var(--ink) 16%, var(--paper));     /* hairlines */
+  --rule-strong:var(--ink);                                     /* board top rule */
+  --sheet:color-mix(in srgb, #fff 55%, var(--paper));           /* bar + hover ground */
+  --hover:color-mix(in srgb, var(--ink) 5%, var(--paper));
+  --primary-hover:color-mix(in srgb, var(--primary) 86%, var(--ink));
+  --pending:color-mix(in srgb, var(--ink) 30%, var(--paper));   /* numerals while flipping (decorative) */
+  --danger:#B42318;
+
+  /* ---- shape: board-like, nearly square ---- */
+  --r-sm:3px; --r-md:4px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px;
+  --gut:clamp(16px, 4vw, 56px);
+  --maxw:1328px;
+
+  /* ---- type ---- */
+  --font:"Anuphan","Noto Sans Thai","Leelawadee UI","Thonburi",system-ui,sans-serif;
+  --num:"Big Shoulders Display","Anuphan",system-ui,sans-serif;  /* numerals only */
+  --t-title:clamp(24px, 1vw + 17px, 34px);
+  --t-sub:clamp(14px, .2vw + 13px, 16px);
+  --t-meta:clamp(15px, .2vw + 14px, 17px);
+  --t-btn:clamp(18px, .25vw + 16px, 21px);
+
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --ease-enter:cubic-bezier(.22,1,.36,1);
+}
+
+/* =====================================================================
+   BASE
+   ===================================================================== */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:var(--font);color:var(--ink);background:var(--paper);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-align:left}
+.icon{width:1em;height:1em;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--accent-text);outline-offset:2px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{font-family:var(--num);font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:0;line-height:.82}
+
+/* =====================================================================
+   SHELL
+   ===================================================================== */
+.app{min-height:100dvh;display:flex;flex-direction:column}
+.wrap{width:100%;max-width:calc(var(--maxw) + 2*var(--gut));margin-inline:auto;padding-inline:var(--gut)}
+.head{display:flex;align-items:flex-end;gap:var(--s-5);padding-top:clamp(18px,2.2vw,32px);padding-bottom:var(--s-3)}
+.head__titles{min-width:0;margin-right:auto}
+.head__sub{font-size:var(--t-sub);font-weight:600;color:var(--muted);line-height:1.4}
+.head__title{font-size:var(--t-title);font-weight:700;line-height:1.3;overflow-wrap:break-word}
+.head__meta{font-size:var(--t-meta);font-weight:500;color:var(--muted);white-space:nowrap;padding-bottom:4px}
+.main{flex:1;padding-bottom:var(--s-5)}
+
+/* action bar: paper sheet under a 2px ink rule, always on screen */
+.bar{position:sticky;bottom:0;z-index:5;background:var(--sheet);border-top:2px solid var(--ink)}
+.bar__in{display:flex;align-items:center;gap:var(--s-4);min-height:76px;padding-block:var(--s-3)}
+.tally{display:flex;align-items:baseline;gap:var(--s-2) var(--s-4);margin-right:auto;flex-wrap:wrap;font-size:18px;font-weight:600}
+.tally .num{font-size:40px;line-height:.8;margin-right:6px}
+.tally__note{font-weight:500;color:var(--muted)}
+.bar__actions{display:flex;align-items:center;gap:var(--s-3)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:var(--r-md);
+  font-size:var(--t-btn);font-weight:600;line-height:1;white-space:nowrap;border:2px solid transparent;
+  transition:background-color 150ms var(--ease),border-color 150ms var(--ease),transform 150ms var(--ease)}
+.btn .icon{font-size:22px}
+.btn--primary{background:var(--primary);color:var(--on-primary)}
+.btn--secondary{border-color:var(--ink);color:var(--ink)}
+@media (hover:hover) and (pointer:fine){
+  .btn--primary:hover{background:var(--primary-hover);transform:translateY(-1px)}
+  .btn--secondary:hover{background:var(--hover);transform:translateY(-1px)}
+}
+.btn:active{transform:translateY(1px) scale(.985);transition-duration:90ms}
+.btn[disabled]{background:var(--rule);color:var(--muted);cursor:not-allowed;transform:none}
+.kbd{display:inline-flex;align-items:center;height:24px;padding:0 7px;border-radius:var(--r-sm);font-size:14px;font-weight:600;line-height:1;
+  border:1.5px solid currentColor;opacity:.8}
+
+/* =====================================================================
+   BOARD — shared by prepare + result. One column per team.
+   .board[data-n] sets sizes; --cols set inline by JS.
+   ===================================================================== */
+.board{display:grid;grid-template-columns:var(--tpl, repeat(var(--cols),minmax(0,1fr)));border-top:3px solid var(--rule-strong)}
+.col{position:relative;min-width:0;padding:var(--s-5) var(--s-6) var(--s-4);border-left:1px solid var(--rule)}
+.board[style*="--cols:1"] .col{border-left:0}
+.board[style*="--cols:2"] .col:nth-child(2n+1),
+.board[style*="--cols:3"] .col:nth-child(3n+1),
+.board[style*="--cols:4"] .col:nth-child(4n+1){border-left:0;padding-left:0}
+.board[style*="--cols:2"] .col:nth-child(2n),
+.board[style*="--cols:3"] .col:nth-child(3n),
+.board[style*="--cols:4"] .col:nth-child(4n){padding-right:0}
+.board[style*="--cols:3"] .col:nth-child(n+4),
+.board[style*="--cols:4"] .col:nth-child(n+5),
+.board[style*="--cols:2"] .col:nth-child(n+3){border-top:1px solid var(--rule)}
+
+/* line tag: the team's "transit line" colour */
+.line{display:block;width:44px;height:8px;background:var(--team);margin-bottom:var(--s-4)}
+
+/* ---------- RESULT sizing by team count ---------- */
+.board--result[data-n="1"]{--t-rank:clamp(140px,10vw + 60px,220px);--t-team:clamp(30px,1.6vw + 16px,44px);--t-member:clamp(26px,1.6vw + 21px,44px);--t-mno:clamp(24px,1.3vw + 19px,38px)}
+.board--result[data-n="2"]{--t-rank:clamp(96px,5vw + 56px,144px);  --t-team:clamp(26px,1.1vw + 16px,36px);--t-member:clamp(22px,.7vw + 17px,30px);--t-mno:clamp(20px,.6vw + 16px,28px)}
+.board--result[data-n="3"]{--t-rank:clamp(84px,3.5vw + 54px,120px); --t-team:clamp(24px,.8vw + 17px,32px); --t-member:clamp(19px,1.6vw + 7px,30px);--t-mno:clamp(18px,1.3vw + 8px,27px)}
+.board--result[data-n="4"],
+.board--result[data-n="many"]{--t-rank:clamp(64px,2.4vw + 44px,88px);--t-team:clamp(21px,.5vw + 16px,26px);--t-member:clamp(19px,.35vw + 16px,23px);--t-mno:clamp(18px,.3vw + 15px,21px)}
+
+.col__head{display:flex;flex-wrap:wrap;align-items:flex-end;column-gap:var(--s-4);margin-bottom:var(--s-4)}
+.col__head::before{content:"";flex:0 0 100%;height:8px;margin-bottom:var(--s-4);background:linear-gradient(var(--team),var(--team)) 0 0/44px 8px no-repeat}
+.col__name{flex:1}
+.rank{position:relative;font-size:var(--t-rank);color:var(--ink);flex:none;margin-bottom:-.02em}
+.col:first-child .rank{color:var(--accent-text)}        /* first up = the one accent on the board */
+:root[data-accent="fill"] .col:first-child .rank{color:var(--ink);box-shadow:inset 0 -.14em 0 var(--primary)} /* light CI: ink numeral on a CI bar */
+.col__name{position:relative;font-size:var(--t-team);font-weight:700;line-height:1.2;overflow-wrap:break-word;min-width:0;padding-bottom:.08em}
+
+/* members: timetable rows, column-major */
+.members{display:grid;grid-auto-flow:column;column-gap:var(--s-6);
+  grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
+.member{display:flex;align-items:baseline;gap:var(--s-3);min-width:0;padding:.22em 0 .2em;border-top:1px solid var(--rule);font-size:var(--t-member)}
+.mno{font-size:var(--t-mno);color:var(--muted);width:1.25em;flex:none;line-height:1;font-family:var(--num);font-weight:700;font-variant-numeric:tabular-nums}
+.mname{position:relative;font-weight:500;line-height:1.3;overflow-wrap:break-word;min-width:0;flex:1}
+
+/* desktop/tablet: name always sits under the numeral, so every column's list starts on the same line */
+.col__name{flex-basis:100%;padding-top:var(--s-2)}
+.board--result[data-n="4"] .col__name,.board--result[data-n="many"] .col__name{flex-basis:0;padding-top:0}  /* short-list boards keep name beside */
+/* short screens (1024x768 projectors, 1366x768 laptops): tighten rows, not type */
+@media (max-height:820px) and (min-width:641px){
+  .member{padding:.12em 0 .1em}
+  .col{padding-top:var(--s-4)}
+  .col__head::before{margin-bottom:var(--s-3)}
+  .board--result{--t-rank-k:.85}
+  .rank{font-size:calc(var(--t-rank)*var(--t-rank-k,1))}
+}
+
+/* 1 team: asymmetric — numeral + name on the left third, members across two thirds */
+.board--result[data-n="1"] .col{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);column-gap:var(--s-7);align-items:start;padding-left:0;padding-right:0}
+.board--result[data-n="1"] .col__head{flex-direction:column;align-items:flex-start;gap:var(--s-4);margin:0}
+.board--result[data-n="1"] .members{border-bottom:1px solid var(--rule)}
+
+/* split-flap (motion only; UX.md §7). The final text stays in flow (hidden) so nothing reflows;
+   the cycling text is an absolutely-positioned one-line overlay. */
+.flap{transform-origin:50% 60%;backface-visibility:hidden}
+.spin{position:absolute;left:0;right:0;top:0;white-space:nowrap;overflow:hidden;color:var(--muted)}
+.rank .spin{color:var(--pending);right:auto}
+.has-spin > .txt{visibility:hidden}
+
+/* ---------- PREPARE ---------- */
+.hint{font-size:var(--t-meta);color:var(--muted);display:flex;gap:var(--s-2);align-items:center;white-space:nowrap}
+.hint .icon{font-size:18px}
+.board--prep .col{padding-top:var(--s-4)}
+.prep__head{display:flex;align-items:baseline;gap:var(--s-3);margin-bottom:var(--s-2)}
+.prep__name{font-size:clamp(20px,.8vw + 16px,28px);font-weight:700;line-height:1.3;overflow-wrap:break-word;min-width:0}
+.prep__count{margin-left:auto;font-size:clamp(26px,1vw + 18px,34px);color:var(--muted);white-space:nowrap}
+.prep__count b{color:var(--ink);font-weight:800}
+.roster{display:grid;grid-auto-flow:column;column-gap:var(--s-5);grid-template-columns:repeat(var(--mcols,1),minmax(0,1fr));grid-template-rows:repeat(var(--mrows,1),auto)}
+.who{display:flex;align-items:center;gap:var(--s-3);width:100%;min-height:clamp(44px,7vh,64px);padding:6px 6px 6px 0;border-top:1px solid var(--rule);
+  font-size:clamp(18px,.6vw + 15px,24px);font-weight:500;line-height:1.3;overflow-wrap:break-word;transition:background-color 150ms var(--ease),color 150ms var(--ease)}
+.who__box{width:.62em;height:.62em;flex:none;background:var(--ink);border:2px solid var(--ink);transition:background-color 120ms var(--ease)}
+.who__name{min-width:0}
+.who .icon{display:none;margin-left:auto;font-size:18px;color:var(--muted)}
+@media (hover:hover) and (pointer:fine){.who:hover{background:var(--hover)}}
+.who[aria-pressed="true"]{color:var(--muted)}
+.who[aria-pressed="true"] .who__name{text-decoration:line-through;text-decoration-thickness:2px}
+.who[aria-pressed="true"] .who__box{background:transparent;border-color:var(--muted)}
+.who[aria-pressed="true"] .icon{display:block}
+.col--out .prep__name{color:var(--muted)}
+.col--out .line{background:transparent;box-shadow:inset 0 0 0 2px var(--team)}
+.out-tag{font-size:15px;font-weight:600;color:var(--ink);background:var(--rule);padding:2px 8px;border-radius:var(--r-sm);white-space:nowrap;margin-left:auto}
+
+/* ---------- CONFIG ERROR ---------- */
+.error{max-width:780px;border-top:3px solid var(--danger);padding-top:var(--s-5)}
+.error__head{display:flex;gap:var(--s-3);align-items:center;font-size:26px;font-weight:700;line-height:1.35;margin-bottom:var(--s-2)}
+.error__head .icon{font-size:30px;color:var(--danger)}
+.error p{font-size:18px;color:var(--muted)}
+.error ol{margin:var(--s-4) 0;counter-reset:e}
+.error li{font-size:19px;padding:12px 0;border-top:1px solid var(--rule);display:flex;gap:var(--s-4);overflow-wrap:break-word}
+.error li::before{counter-increment:e;content:counter(e);font-family:var(--num);font-weight:800;font-size:26px;line-height:1;color:var(--danger);width:1em}
+.error code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:var(--rule);padding:1px 5px;border-radius:var(--r-sm)}
+
+/* =====================================================================
+   RESPONSIVE
+   ===================================================================== */
+@media (max-width:1100px){ .board[data-n="4"],.board[data-n="many"]{--cols:2 !important;--tpl:initial !important}
+  .col{padding-inline:20px} .members{column-gap:var(--s-4)} .member{gap:var(--s-2)} }
+@media (max-width:860px){
+  .board:not([data-n="1"]){--cols:2 !important;--tpl:initial !important}
+  .board--result[data-n="1"] .col{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .board[data-n]{--cols:1 !important;--tpl:initial !important}
+  .board .col{border-left:0 !important;padding-left:0 !important;padding-right:0 !important;padding-bottom:var(--s-5)}
+  .board .col + .col{border-top:1px solid var(--rule)}
+  .members,.roster{--mcols:1 !important;grid-auto-flow:row;grid-template-rows:none}
+  .board--result{--t-rank:72px !important;--t-team:26px !important;--t-member:22px !important;--t-mno:21px !important}
+  .board--result[data-n="1"] .col__head{flex-direction:row;align-items:flex-end}
+  .col__name{flex-basis:0;padding-top:0}                 /* phone: name beside the numeral */
+  .head__meta,.hint{display:none}
+  .bar__in{flex-wrap:wrap;gap:var(--s-3)}
+  .tally{width:100%}
+  .tally .num{font-size:32px}
+  .bar__actions{width:100%}
+  .bar__actions .btn{flex:1;padding:0 14px}
+  .kbd{display:none}
+  .who{min-height:48px}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0ms !important;animation-duration:0ms !important}}
+
+/* ---------- MOCKUP-ONLY frame tags ---------- */
+.frame{position:relative}
+.frame + .frame{box-shadow:0 -1px 0 var(--rule)}
+.mk-tag{position:absolute;top:0;right:0;z-index:9;font:600 12px/1.4 ui-monospace,Menlo,monospace;color:#fff;background:#000;padding:3px 10px}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <!-- Lucide (lucide-static 1.86), ISC licence -->
+  <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></symbol>
+  <symbol id="i-refresh-cw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></symbol>
+  <symbol id="i-user-round-x" viewBox="0 0 24 24"><path d="m16.5 16.5 5 5"/><path d="M2 21a8 8 0 0 1 11.531-7.18"/><path d="m21.5 16.5-5 5"/><circle cx="10" cy="8" r="5"/></symbol>
+  <symbol id="i-triangle-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-mouse-pointer-click" viewBox="0 0 24 24"><path d="M14 4.1 12 6"/><path d="m5.1 8-2.9-.8"/><path d="m6 12-1.9 2"/><path d="M7.2 2.2 8 5.1"/><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z"/></symbol>
+</svg>
+
+<div id="frames"></div>
+
+<script>
+/* =====================================================================
+   THEME ENGINE — reference for app/js/theme.js (UX.md §4).
+   Input: { primary (required), secondary?, background? } → CSS vars.
+   ===================================================================== */
+const Theme = (() => {
+  const DEF = { secondary:'#15171A', background:'#F4F1EA' };
+  const hex = h => { h=String(h||'').trim().replace('#',''); if(h.length===3) h=[...h].map(c=>c+c).join(''); return /^[0-9a-f]{6}$/i.test(h)?[0,2,4].map(i=>parseInt(h.slice(i,i+2),16)/255):null; };
+  const toHex = rgb => '#'+rgb.map(v=>Math.round(Math.min(1,Math.max(0,v))*255).toString(16).padStart(2,'0')).join('').toUpperCase();
+  const lin = v => v<=.04045? v/12.92 : ((v+.055)/1.055)**2.4;
+  const gam = v => v<=.0031308? 12.92*v : 1.055*v**(1/2.4)-.055;
+  const lum = rgb => { const [r,g,b]=rgb.map(lin); return .2126*r+.7152*g+.0722*b; };
+  const contrast = (a,b) => { const x=lum(a),y=lum(b); return (Math.max(x,y)+.05)/(Math.min(x,y)+.05); };
+  const mix = (a,b,t) => a.map((v,i)=>v*(1-t)+b[i]*t);          // t = amount of b
+  // OKLCH
+  const toOk = rgb => { const [r,g,b]=rgb.map(lin);
+    const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b), m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b), s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+    const L=.2104542553*l+.793617785*m-.0040720468*s, A=1.9779984951*l-2.428592205*m+.4505937099*s, B=.0259040371*l+.7827717662*m-.808675766*s;
+    return [L, Math.hypot(A,B), (Math.atan2(B,A)*180/Math.PI+360)%360]; };
+  const fromOk = ([L,C,H]) => { const a=C*Math.cos(H*Math.PI/180), b=C*Math.sin(H*Math.PI/180);
+    const l=(L+.3963377774*a+.2158037573*b)**3, m=(L-.1055613458*a-.0638541728*b)**3, s=(L-.0894841775*a-1.291485548*b)**3;
+    return [4.0767416621*l-3.3077115913*m+.2309699292*s, -1.2684380046*l+2.6097574011*m-.3413193965*s, -.0041960863*l-.7034186147*m+1.707614701*s].map(gam); };
+  const inGamut = rgb => rgb.every(v=>v>=-1e-4&&v<=1+1e-4);
+  const okColor = (L,C,H) => { while(C>0 && !inGamut(fromOk([L,C,H]))) C-=.005; return fromOk([L,Math.max(C,0),H]); };
+
+  function build(input){
+    const warn=[];
+    let primary = hex(input && input.primary);
+    if(!primary){ warn.push('primary'); primary = hex('#D6401A'); }
+    let paper = hex(input.background) || hex(DEF.background);
+    if(lum(paper) < .80){ warn.push('background-too-dark'); paper = hex(DEF.background); }     // light theme only
+    let ink = hex(input.secondary) || hex(DEF.secondary);
+    if(contrast(ink,paper) < 10){ warn.push('secondary-too-light'); ink = hex(DEF.secondary); } // text must stay AAA
+    // accent-text: used only for >=64px numerals + focus ring → needs 3:1 (WCAG large text / non-text).
+    // Strong CI (>=3:1 already): use as is. Mid CI (2–3:1): darken in OKLCH (same hue) until 3:1.
+    // Light CI (<2:1, e.g. yellow): don't muddy it → accent mode "fill": ink numeral on a CI bar.
+    let acc = primary, mode = 'text';
+    const c0 = contrast(primary,paper);
+    if(c0 < 2){ mode='fill'; acc = ink; }
+    else if(c0 < 3){ const [L,C,H]=toOk(primary); let l=L; do { l-=.01; acc = okColor(l,C,H); } while(contrast(acc,paper)<3 && l>.2); }
+    // on-primary: white or ink, whichever contrasts more (>=4.5 guaranteed for one of them in practice)
+    const onPrimary = contrast([1,1,1],primary) >= contrast(ink,primary) ? [1,1,1] : ink;
+    // muted: ink toward paper, but never below 4.5:1
+    let muted = mix(ink,paper,.42); let k=.42; while(contrast(muted,paper)<4.6 && k>0){ k-=.02; muted = mix(ink,paper,k); }
+    // team "lines": clean, distinct hues harmonised with the CI.
+    //  - candidates every 15° on the OKLCH wheel at L .52
+    //  - skip the olive/brown/mustard/khaki band (55°–135°): those read as dirt at mid lightness
+    //  - skip ±40° around the CI hue (the accent stays unique)
+    //  - require chroma >= .11 in sRGB gamut (no greys)
+    //  - pick 8 by farthest-point from the hue opposite the CI, so neighbours in config order differ most
+    const [,pc,ph] = toOk(primary);
+    const ciH = pc < .04 ? null : ph;
+    const hdist = (a,b) => { const d=Math.abs(a-b)%360; return Math.min(d,360-d); };
+    const cands = [];
+    for(let h=0; h<360; h+=15){
+      if(h>=55 && h<=135) continue;
+      if(ciH!==null && hdist(h,ciH) < 40) continue;
+      let L=.52, c; do { c = okColor(L,.15,h); L-=.02; } while(contrast(c,paper)<4.5 && L>.3);
+      if(toOk(c)[1] >= .11) cands.push({h,c});
+    }
+    const picked=[]; let target = ciH===null ? 250 : (ciH+180)%360;
+    while(picked.length<8 && cands.length){
+      let best=0, bestD=-1;
+      cands.forEach((x,i)=>{ const d = picked.length ? Math.min(...picked.map(p=>hdist(p.h,x.h))) : 360-hdist(x.h,target); if(d>bestD){bestD=d;best=i;} });
+      picked.push(cands.splice(best,1)[0]);
+    }
+    // neighbouring hues get alternating lightness (.46 / .58) so close hues still separate; all stay >= 3:1 (non-text)
+    const sorted=[...picked].sort((a,b)=>a.h-b.h);
+    const teams = picked.map(x=>{ const light = sorted.indexOf(x)%2===1; if(!light) return toHex(x.c);
+      let L=.58, c; do { c=okColor(L,.15,x.h); L-=.02; } while(contrast(c,paper)<3.2 && L>.3); return toHex(c); });
+    return { mode, vars:{ '--primary':toHex(primary), '--ink':toHex(ink), '--paper':toHex(paper), '--accent-text':toHex(acc),
+      '--on-primary':toHex(onPrimary), '--muted':toHex(muted), ...Object.fromEntries(teams.map((c,i)=>['--team-'+(i+1),c])) }, warn };
+  }
+  function apply(input, el=document.documentElement){ const r=build(input); for(const [k,v] of Object.entries(r.vars)) el.style.setProperty(k,v); el.dataset.accent=r.mode; return r; }
+  return { build, apply, contrast:(a,b)=>contrast(hex(a),hex(b)) };
+})();
+
+/* ---- CI presets for the mockup: ?ci=vermilion|red|blue|green|yellow ---- */
+const CI = {
+  vermilion:{ primary:'#D6401A' },
+  red:{ primary:'#E4002B', secondary:'#1A1A1A', background:'#FAF7F2' },
+  blue:{ primary:'#0B3D91', background:'#F3F5F8' },
+  green:{ primary:'#00843D', background:'#F5F5EF' },
+  yellow:{ primary:'#FFD100' },                      /* guardrail demo: very light CI */
+};
+const ciKey = new URLSearchParams(location.search).get('ci') || 'vermilion';
+const themeResult = Theme.apply(CI[ciKey] || CI.vermilion);
+
+/* =====================================================================
+   MOCKUP DATA + reference renderer (markup = what app.js should output)
+   ===================================================================== */
+const TITLE='Weekly report order', SUB='Product team sync';
+const T30=[
+  {name:'Frontend',members:['สมชาย','Emily Carter','อนันต์','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','Priya Raman','ธีรเดช','กมลวรรณ','Lucas Moreau','อรอุมา','วีระยุทธ','Hana Sato','ภาณุพงศ์','ศิริพร','Tom Nguyen','จิราพร']},
+  {name:'Backend',members:['ปิยะ','วรรณา','Daniel Okafor','สุนิสา','ธนากร','Marta Kowalska','นภัสสร','วิชัย']},
+  {name:'Design & Research',members:['มาลี','Sofia Lindqvist','ศุภชัย','รัตนา','Arjun Mehta','สุดารัตน์','ปรีชา']},
+];
+const ABSENT=new Set(['Frontend|อนันต์','Backend|วิชัย']);
+const ORDER=[{t:1,m:[3,0,5,1,2,6,4]},{t:0,m:[9,3,0,11,6,13,1,8,4,14,10,5,12,7]},{t:2,m:[2,0,4,1,6,3,5]}];
+const ONE={name:'ทีมพัฒนาผลิตภัณฑ์',members:['สมชาย','Emily Carter','ณัฐวุฒิ ศรีสุวรรณวงศ์ชัยกุล','พิมพ์ชนก','Lucas Moreau','กมลวรรณ','ชยพล','Priya Raman','วีระยุทธ','ปวีณา','Hana Sato','ศิริพร']};
+const SIXN=['Frontend','Backend','Design','QA','Data','Mobile'], SIXM=[5,4,3,4,2,5];
+const SIX=SIXN.map((n,i)=>({name:n,members:T30[i%3].members.slice(i,i+SIXM[i])}));
+
+const icon=id=>`<svg class="icon" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const pad=n=>String(n).padStart(2,'0');
+const nKey=n=>n>=5?'many':String(n);
+const colsFor=n=>n<=4?n:(n<=6?3:4);
+const mcolsFor=(n,m,prep)=>{
+  if(prep) return m>10?2:1;
+  if(n===1) return m<=6?1:m<=12?2:3;
+  if(n===2) return m<=8?1:2;
+  if(n===3) return m<=9?1:2;
+  return m<=8?1:2;
+};
+const tplFor=(n,mcols)=>n>=2&&n<=4&&mcols.some(c=>c>1)?`;--tpl:${mcols.map(c=>`minmax(0,${c>1?1.7:1}fr)`).join(' ')}`:'';
+const teamVar=i=>`--team:var(--team-${i%8+1})`;
+
+function shell(tag,right,inner,bar){
+  return `<section class="frame app" data-frame="${tag}">
+  <header class="head wrap"><div class="head__titles"><p class="head__sub">${SUB}</p><h1 class="head__title">${TITLE}</h1></div>${right}</header>
+  <main class="main wrap">${inner}</main>${bar?`<footer class="bar"><div class="wrap bar__in">${bar}</div></footer>`:''}</section>`;
+}
+const tally=(t,p,a)=>`<p class="tally" aria-live="polite"><span><span class="num">${t}</span>${t===1?'team':'teams'}</span><span><span class="num">${p}</span>${p===1?'person':'people'}</span>${a?`<span class="tally__note">${a} absent</span>`:''}</p>`;
+
+function prepare(tag,teams){
+  let people=0,absent=0,live=0;
+  const cols=teams.map((t,i)=>{
+    const here=t.members.filter(m=>!ABSENT.has(t.name+'|'+m)).length; people+=here; absent+=t.members.length-here; if(here) live++;
+    const mc=mcolsFor(teams.length,t.members.length,true);
+    const count= here===0?`<span class="out-tag">All absent · skipped</span>`:`<span class="prep__count num"><b>${here}</b>/${t.members.length}</span>`;
+    return `<section class="col${here?'':' col--out'}" style="${teamVar(i)}">
+      <span class="line"></span>
+      <div class="prep__head"><h2 class="prep__name">${esc(t.name)}</h2>${count}</div>
+      <div class="roster" style="--mcols:${mc};--mrows:${Math.ceil(t.members.length/mc)}">${t.members.map(m=>`<button class="who" aria-pressed="${ABSENT.has(t.name+'|'+m)}"><span class="who__box"></span><span class="who__name">${esc(m)}</span>${icon('user-round-x')}</button>`).join('')}</div></section>`;
+  }).join('');
+  return shell(tag,`<p class="head__meta hint">${icon('mouse-pointer-click')}Tap a name to mark absent</p>`,
+    `<div class="board board--prep" data-n="${nKey(teams.length)}" style="--cols:${colsFor(teams.length)}${tplFor(teams.length,teams.map(t=>mcolsFor(teams.length,t.members.length,true)))}">${cols}</div>`,
+    tally(live,people,absent)+`<div class="bar__actions"><button class="btn btn--primary">${icon('shuffle')}Shuffle<span class="kbd">Space</span></button></div>`);
+}
+function result(tag,drawn,absent,time='09:41'){
+  const n=drawn.length, people=drawn.reduce((a,d)=>a+d.team.members.length,0);
+  const cols=drawn.map((d,i)=>{ const m=d.team.members.length, mc=mcolsFor(n,m);
+    return `<li class="col" style="${teamVar(d.ci)}">
+      <div class="col__head"><span class="rank num flap"><span class="txt">${pad(i+1)}</span></span><h2 class="col__name flap"><span class="txt">${esc(d.team.name)}</span></h2></div>
+      <ol class="members" style="--mcols:${mc};--mrows:${Math.ceil(m/mc)}">${d.team.members.map((p,j)=>`<li class="member"><span class="mno">${pad(j+1)}</span><span class="mname flap"><span class="txt">${esc(p)}</span></span></li>`).join('')}</ol></li>`;}).join('');
+  return shell(tag,`<p class="head__meta">Drawn at ${time}</p>`,
+    `<h2 class="sr-only">Draw result</h2><ol class="board board--result" data-n="${nKey(n)}" style="--cols:${colsFor(n)}${tplFor(n,drawn.map(d=>mcolsFor(n,d.team.members.length)))}">${cols}</ol>`,
+    tally(n,people,absent)+`<div class="bar__actions">
+      <button class="btn btn--secondary">${icon('arrow-left')}Edit list<span class="kbd">Esc</span></button>
+      <button class="btn btn--primary" data-replay>${icon('refresh-cw')}Shuffle again<span class="kbd">Space</span></button></div>`);
+}
+const drawn30=ORDER.map(o=>({ci:o.t,team:{name:T30[o.t].name,members:o.m.map(k=>T30[o.t].members[k])}}));
+const drawnOne=[{ci:0,team:{name:ONE.name,members:[...ONE.members].reverse()}}];
+const drawnSix=[3,0,5,1,4,2].map(k=>({ci:k,team:SIX[k]}));
+
+document.getElementById('frames').innerHTML=
+  prepare('prepare-3x30',T30)+
+  result('result-3x30',drawn30,2)+
+  result('result-1team',drawnOne,0)+
+  result('result-6teams',drawnSix,0)+
+  shell('config-error','',`<section class="error" role="alert">
+     <h2 class="error__head">${icon('triangle-alert')}config.js needs a fix</h2>
+     <p>2 problems found. Fix them, save, then refresh this page (F5).</p>
+     <ol><li><span>Team 3 has no name (<code>name</code> is empty).</span></li><li><span>Team “Backend” lists “ปิยะ” twice.</span></li></ol></section>`,'');
+
+/* =====================================================================
+   SPLIT-FLAP SHUFFLE — reference for UX.md §7
+   ===================================================================== */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FLIP=[{transform:'rotateX(-88deg)',opacity:.15},{transform:'rotateX(0)',opacity:1}];
+const EASE='cubic-bezier(.22,1,.36,1)';
+function spinOn(cell){ const o=document.createElement('span'); o.className='spin'; o.setAttribute('aria-hidden','true'); cell.classList.add('has-spin'); cell.appendChild(o); return o; }
+function spinOff(cell){ cell.querySelector('.spin')?.remove(); cell.classList.remove('has-spin'); }
+function play(board){
+  const cols=[...board.querySelectorAll('.col')];
+  if(reduce){ board.animate([{opacity:0},{opacity:1}],{duration:150}); return; }
+  const N=cols.length, teamNames=cols.map(c=>c.querySelector('.col__name .txt').textContent);
+  const colStep=Math.min(120,320/N);          // last column settles <= 700ms
+  cols.forEach((c,i)=>{
+    const rank=c.querySelector('.rank'), name=c.querySelector('.col__name'), cells=[...c.querySelectorAll('.mname')];
+    const pool=cells.map(x=>x.querySelector('.txt').textContent);
+    c.classList.add('is-spinning');
+    const ov=[[rank,()=>pad(1+((Math.random()*Math.max(N,9))|0))],[name,()=>teamNames[(Math.random()*N)|0]],...cells.map(x=>[x,()=>pool[(Math.random()*pool.length)|0]])]
+      .map(([cell,next])=>({cell,next,o:spinOn(cell)}));
+    const tick=()=>ov.forEach(v=>{ if(v.o.isConnected){ v.o.textContent=v.next(); v.o.animate(FLIP,{duration:70,easing:EASE}); } });
+    tick(); const t=setInterval(tick,80);
+    setTimeout(()=>{
+      clearInterval(t); c.classList.remove('is-spinning');
+      [rank,name].forEach(x=>{ spinOff(x); x.animate(FLIP,{duration:220,easing:EASE}); });
+      const st=Math.min(24,240/cells.length);    // member cascade <= 240ms
+      cells.forEach((x,j)=>setTimeout(()=>{ spinOff(x); x.animate(FLIP,{duration:200,easing:EASE}); },40+j*st));   // ends <= 700+40+240+200 = 1180ms
+    },380+i*colStep);
+  });
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-replay]'); if(b) play(b.closest('.frame').querySelector('.board'));});
+window.__theme=themeResult; window.__play=f=>play(document.querySelector(`[data-frame="${f}"] .board`));
+</script>
+</body>
+</html>
