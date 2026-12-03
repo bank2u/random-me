@@ -1,0 +1,6 @@
+{
+  "name": "random-me",
+  "private": true,
+  "description": "Randomizes the reporting order for team meetings (static page, no dependencies).",
+  "scripts": { "test": "node --test tests/*.test.js" }
+}
