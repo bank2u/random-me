@@ -53,6 +53,13 @@ window.APP_CONFIG = {
 - Per-team `color` is optional (otherwise assigned from the palette)
 - Malformed config (no teams, empty names, duplicate names) → show a Thai explanation on the page, never a white screen
 
+## 3a. Capacity
+
+- Typical: 3 teams, ~30 people total. Must support at least 3 teams.
+- One team can have up to 15 members.
+- A single-team setup must still look good.
+- Target: the 3-teams / ~30-people result fits on one 1440x900 screen (projector) without scrolling, with names still large.
+
 ## 4. Screens / behaviour
 
 Two states on one page:
