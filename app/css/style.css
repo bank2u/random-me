@@ -262,3 +262,27 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:poin
 .who{padding-left:8px}
 .who.is-lead[aria-pressed="true"]{background:transparent;box-shadow:inset 3px 0 0 color-mix(in srgb, var(--team) 40%, transparent)}
 @media (hover:hover) and (pointer:fine){.who.is-lead:hover{background:color-mix(in srgb, var(--team) 17%, transparent)}}
+
+/* =====================================================================
+   COLOUR PASS — each team's line colour carries its own column (numerals,
+   member numbers, roster boxes); the CI colour frames the page (top rule,
+   action button) on a solid ink bar. Names stay ink for reading.
+   ===================================================================== */
+.app{box-shadow:inset 0 6px 0 var(--primary)}   /* CI rule across the top; a shadow, so it adds no height */
+.board{border-top-color:var(--ink)}
+.col__head::before{background:var(--team);background-size:auto;height:6px;margin-bottom:var(--s-4)}
+.rank,.col:first-child .rank,:root[data-accent="fill"] .col:first-child .rank{color:var(--team);box-shadow:none}
+.mno{color:color-mix(in srgb, var(--team) 82%, var(--ink))}
+.member{border-top-color:color-mix(in srgb, var(--team) 14%, var(--rule))}
+.line{height:6px;width:100%}
+.who__box{background:var(--team);border-color:var(--team)}
+.prep__count{color:color-mix(in srgb, var(--team) 55%, var(--muted))}
+.prep__count b{color:var(--team)}
+
+/* the bar: ink ground, paper type */
+.bar{background:var(--ink);color:var(--paper);border-top:0}
+.tally__note{color:color-mix(in srgb, var(--paper) 68%, var(--ink))}
+.bar .btn--secondary{border-color:color-mix(in srgb, var(--paper) 55%, var(--ink));color:var(--paper)}
+@media (hover:hover) and (pointer:fine){.bar .btn--secondary:hover{background:color-mix(in srgb, var(--paper) 10%, var(--ink));border-color:var(--paper)}}
+.bar .btn[disabled]{background:color-mix(in srgb, var(--paper) 14%, var(--ink));color:color-mix(in srgb, var(--paper) 60%, var(--ink))}
+.bar :focus-visible{outline-color:var(--paper)}
